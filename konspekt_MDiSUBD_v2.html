@@ -1,0 +1,3671 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МДиСУБД: конспект к экзамену</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f7f9fb;--side:#e8eef4;--card:#ffffff;--ink:#17263a;--mute:#56687d;--line:#cbd6e2;--acc:#0b6b73;--acc-bg:rgba(11,107,115,.12);--done:#2f7d45;--code:#e9eff5;--shadow:0 12px 32px rgba(15,28,46,.16)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131b26;--side:#192331;--card:#1b2636;--ink:#dde6f0;--mute:#97a8bc;--line:#2e3c50;--acc:#5cc5cc;--acc-bg:rgba(92,197,204,.16);--done:#74c68a;--code:#1d2838;--shadow:0 14px 36px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "PT Serif",Georgia,serif}
+nav,header,button,input,.sec,.qsearch,.toc-head{font-family:"PT Sans",system-ui,sans-serif}
+
+/* Main reading layout */
+main{padding:0 24px 64px}
+.wrap{max-width:74ch;margin:auto}
+
+/* Sticky header with quick search */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 8px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.hdr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hdr-row #count{margin-right:auto;color:var(--mute)}
+progress{width:100%;height:4px;accent-color:var(--done);border:0}
+button{font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--side);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+kbd{font:12px/1 "PT Mono",Consolas,monospace;padding:2px 5px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+
+/* Quick fuzzy search bar */
+.qsearch{position:relative;width:100%}
+.qsearch-box{position:relative;display:flex;align-items:center}
+.qsearch-ico{position:absolute;left:11px;color:var(--mute);pointer-events:none;font-size:15px}
+.qsearch input{width:100%;padding:9px 36px 9px 34px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.qsearch input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);outline:none}
+.qclear{position:absolute;right:6px;border:0;background:transparent;color:var(--mute);padding:4px 8px;font-size:18px;line-height:1;border-radius:5px}
+.qclear:hover{color:var(--ink);background:var(--side)}
+.qres{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);z-index:20;padding:4px}
+.qres[hidden]{display:none}
+.qres-item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.35;cursor:pointer}
+.qres-item:hover,.qres-item.act{background:var(--acc-bg)}
+.qres-num{flex:0 0 36px;font-weight:700;color:var(--acc);white-space:nowrap}
+.qres-item.done .qres-num{color:var(--done)}
+.qres-item.done .qres-num:after{content:" ✓";font-size:12px}
+.qres-body{min-width:0;flex:1}
+.qres-sec{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.qres-title mark{background:var(--acc-bg);color:var(--ink);font-weight:700;border-radius:3px;padding:0 2px}
+.qres-empty{padding:12px;color:var(--mute);font-size:14px;text-align:center}
+.qres-foot{padding:6px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* TOC Modal Overlay (Ctrl+A) */
+.toc-backdrop{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.52);backdrop-filter:blur(2px);display:flex;justify-content:center;align-items:flex-start;padding:32px 16px;opacity:0;pointer-events:none;transition:opacity .15s ease}
+body.toc-open .toc-backdrop{opacity:1;pointer-events:auto}
+body.toc-open{overflow:hidden}
+nav.toc{width:min(980px,100%);max-height:calc(100vh - 64px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;transform:translateY(-8px) scale(.99);transition:transform .15s ease;font-size:15px;line-height:1.35}
+body.toc-open nav.toc{transform:translateY(0) scale(1)}
+.toc-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--side);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toc-head strong{font-size:17px;margin-right:auto;display:inline-flex;align-items:center;gap:8px}
+.toc-search{flex:1 1 260px;max-width:420px;position:relative}
+.toc-search input{width:100%;padding:7px 11px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.toc-body{overflow:auto;padding:8px 18px 20px}
+nav.toc h2{font-size:14px;margin:18px 0 8px;padding-bottom:4px;color:var(--mute);border-bottom:1px solid var(--line)}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+nav.toc a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;color:inherit;text-decoration:none}
+nav.toc a:hover{background:var(--side)}
+nav.toc a b{flex:0 0 32px;color:var(--acc);white-space:nowrap}
+nav.toc li.on a{background:var(--acc-bg);box-shadow:inset 3px 0 var(--acc)}
+nav.toc li.done b{color:var(--done)}
+nav.toc li.done b:after{content:"✓"}
+nav.toc li[hidden]{display:none}
+#none{padding:16px 0;color:var(--mute);text-align:center}
+
+/* Article typography */
+article{display:none}article.on{display:block}
+.sec{color:var(--mute);font-size:14px;margin:28px 0 0}
+h1{font-size:25px;line-height:1.3;margin:8px 0 24px;padding-bottom:16px;border-bottom:3px double var(--line)}
+.num{display:block;font-size:56px;line-height:1.1;color:var(--acc)}
+pre,code{font-family:"PT Mono",Consolas,monospace;font-size:.85em;background:var(--code);border-radius:4px}
+code{padding:1px 4px}pre{padding:14px;overflow-x:auto;line-height:1.5;border-left:3px solid var(--acc)}pre code{padding:0;font-size:1em}
+table{display:block;overflow-x:auto;border-collapse:collapse}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.wrap h4{font:700 18px/1.35 "PT Sans",system-ui,sans-serif;margin:28px 0 8px}
+.pager{display:flex;justify-content:space-between;margin-top:40px}
+
+@media(max-width:760px){
+  main{padding:0 14px 48px}
+  .toc-backdrop{padding:12px 8px}
+  nav.toc{max-height:calc(100vh - 24px)}
+  nav.toc ol{grid-template-columns:1fr}
+}
+@media print{
+  .toc-backdrop,header,.pager{display:none!important}
+  main{margin:0;padding:0}
+  article{display:block;break-before:page}
+}
+</style></head><body>
+<div id="toc-backdrop" class="toc-backdrop" aria-hidden="true">
+<nav class="toc" aria-label="Оглавление">
+<div class="toc-head">
+<strong>Оглавление <kbd>Ctrl+A</kbd></strong>
+<div class="toc-search"><input id="find" type="search" placeholder="Фильтр по названию (с опечатками)..." aria-label="Фильтр оглавления"></div>
+<button id="close" type="button">Закрыть <kbd>Esc</kbd></button>
+</div>
+<div class="toc-body">
+<p id="none" hidden>Ничего не найдено. Попробуйте другое слово.</p>
+<h2>Раздел 1. Основы баз данных и архитектура СУБД</h2><ol><li data-n="1"><a href="#q1"><b>1</b><span>Понятие базы данных и СУБД. Функции СУБД, уровни представления данных (внешний, концептуальный, внутренний), независимость данных.</span></a></li><li data-n="2"><a href="#q2"><b>2</b><span>Реляционная модель данных: отношения, атрибуты, домены, кортежи, ключи. Операции реляционной алгебры и их связь с SQL.</span></a></li><li data-n="3"><a href="#q3"><b>3</b><span>Нормализация отношений: функциональные зависимости, аномалии модификации, нормальные формы 1НФ, 2НФ, 3НФ, НФБК. Денормализация и её обоснование.</span></a></li><li data-n="4"><a href="#q4"><b>4</b><span>Проектирование базы данных: модель «сущность – связь», типы связей и их мощность, переход от ER-модели к реляционной схеме.</span></a></li><li data-n="5"><a href="#q5"><b>5</b><span>Архитектура Oracle Database: экземпляр и база данных, структуры памяти (SGA, PGA), фоновые процессы, управляющие файлы, файлы данных и журналы.</span></a></li><li data-n="6"><a href="#q6"><b>6</b><span>Архитектура PostgreSQL: процессная модель, разделяемая память, кластер баз данных и его файловая структура. Сравнение с архитектурой Oracle.</span></a></li><li data-n="7"><a href="#q7"><b>7</b><span>Логическая и физическая организация хранения данных: табличные пространства, сегменты, экстенты, блоки (страницы), строки и их размещение.</span></a></li><li data-n="8"><a href="#q8"><b>8</b><span>Журнал повторного выполнения (redo в Oracle, WAL в PostgreSQL): назначение, контрольные точки, роль журнала в восстановлении после сбоя.</span></a></li></ol><h2>Раздел 2. Язык SQL</h2><ol><li data-n="9"><a href="#q9"><b>9</b><span>Язык SQL: категории операторов (DDL, DML, DCL, TCL), стандарты SQL и диалекты СУБД. Типы данных в Oracle и PostgreSQL.</span></a></li><li data-n="10"><a href="#q10"><b>10</b><span>Значение NULL и трёхзначная логика в SQL: влияние NULL на сравнения, агрегатные функции, сортировку, ограничения и функции обработки NULL.</span></a></li><li data-n="11"><a href="#q11"><b>11</b><span>Операторы DDL: создание, изменение и удаление таблиц и других объектов схемы. Последовательности и столбцы IDENTITY, суррогатные и естественные ключи.</span></a></li><li data-n="12"><a href="#q12"><b>12</b><span>Ограничения целостности (constraints): виды ограничений, их назначение, именование, включение и отключение, отложенная проверка (DEFERRABLE).</span></a></li><li data-n="13"><a href="#q13"><b>13</b><span>Операторы DML: INSERT, UPDATE, DELETE, MERGE (INSERT … ON CONFLICT). Особенности массовой модификации данных, предложение RETURNING.</span></a></li><li data-n="14"><a href="#q14"><b>14</b><span>Оператор SELECT: структура запроса, логический порядок выполнения предложений, фильтрация, сортировка, устранение дубликатов, ограничение числа строк.</span></a></li><li data-n="15"><a href="#q15"><b>15</b><span>Встроенные функции SQL: строковые, числовые, функции даты и времени, преобразования типов, условные выражения (CASE, COALESCE, NVL, DECODE).</span></a></li><li data-n="16"><a href="#q16"><b>16</b><span>Внутренние соединения таблиц: декартово произведение, INNER JOIN, NATURAL JOIN, JOIN … USING, самосоединение. Соединения по неравенству.</span></a></li><li data-n="17"><a href="#q17"><b>17</b><span>Внешние соединения: LEFT, RIGHT и FULL OUTER JOIN. Условия в ON и WHERE при внешнем соединении, типичные ошибки, синтаксис (+) в Oracle.</span></a></li><li data-n="18"><a href="#q18"><b>18</b><span>Операции над множествами: UNION, UNION ALL, INTERSECT, EXCEPT (MINUS). Требования к операндам, порядок выполнения, сортировка результата.</span></a></li><li data-n="19"><a href="#q19"><b>19</b><span>Иерархические запросы: CONNECT BY в Oracle и рекурсивные общие табличные выражения (WITH RECURSIVE). Обход дерева, уровни, пути, защита от циклов.</span></a></li><li data-n="20"><a href="#q20"><b>20</b><span>Группировка данных: GROUP BY, агрегатные функции, предложение HAVING. Отличие WHERE от HAVING, типичные ошибки группировки.</span></a></li><li data-n="21"><a href="#q21"><b>21</b><span>Подзапросы: скалярные, однострочные, многострочные и коррелированные. Подзапросы в предложениях SELECT, FROM, WHERE и HAVING.</span></a></li><li data-n="22"><a href="#q22"><b>22</b><span>Предикаты IN, EXISTS, ANY, ALL с подзапросами. Проблема NOT IN при наличии NULL, полусоединение и антисоединение.</span></a></li><li data-n="23"><a href="#q23"><b>23</b><span>Общие табличные выражения (WITH): назначение, многошаговые запросы, материализация CTE, сравнение с подзапросами и представлениями.</span></a></li><li data-n="24"><a href="#q24"><b>24</b><span>Расширенная группировка: ROLLUP, CUBE, GROUPING SETS, функции GROUPING и GROUPING_ID. Построение отчётов с промежуточными итогами.</span></a></li><li data-n="25"><a href="#q25"><b>25</b><span>Оконные функции: синтаксис OVER, PARTITION BY, ORDER BY, рамка окна (ROWS, RANGE, GROUPS). Отличие оконных функций от группировки.</span></a></li><li data-n="26"><a href="#q26"><b>26</b><span>Ранжирующие и аналитические оконные функции: ROW_NUMBER, RANK, DENSE_RANK, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE. Типовые задачи: top-N в группе, накопительные итоги.</span></a></li><li data-n="27"><a href="#q27"><b>27</b><span>Представления: простые и сложные, обновляемые представления, WITH CHECK OPTION, использование представлений для разграничения доступа.</span></a></li><li data-n="28"><a href="#q28"><b>28</b><span>Материализованные представления: назначение, способы и режимы обновления, переписывание запросов (query rewrite), реализация в Oracle и PostgreSQL.</span></a></li></ol><h2>Раздел 3. Индексы и NoSQL</h2><ol><li data-n="29"><a href="#q29"><b>29</b><span>Индексы: назначение, принцип работы, стоимость поддержки индексов при модификации данных. Когда индекс помогает, а когда мешает.</span></a></li><li data-n="30"><a href="#q30"><b>30</b><span>B-tree индексы: структура, поиск по равенству и диапазону, уникальные и составные индексы, значение порядка столбцов, покрывающие индексы.</span></a></li><li data-n="31"><a href="#q31"><b>31</b><span>Специализированные индексы: bitmap (Oracle), hash, GiST, SP-GiST, GIN, BRIN (PostgreSQL). Функциональные и частичные индексы.</span></a></li><li data-n="32"><a href="#q32"><b>32</b><span>NoSQL: причины появления, классы NoSQL-СУБД, теорема CAP, согласованность в конечном счёте. Сравнение с реляционными СУБД.</span></a></li></ol><h2>Раздел 4. Выполнение и оптимизация запросов</h2><ol><li data-n="33"><a href="#q33"><b>33</b><span>Этапы обработки SQL-запроса: синтаксический и семантический разбор, оптимизация, выполнение. Жёсткий и мягкий разбор, кэширование планов, связываемые переменные.</span></a></li><li data-n="34"><a href="#q34"><b>34</b><span>Оптимизатор на основе стоимости: статистика объектов, селективность, кардинальность, гистограммы. Сбор статистики в Oracle (DBMS_STATS) и PostgreSQL (ANALYZE).</span></a></li><li data-n="35"><a href="#q35"><b>35</b><span>План выполнения запроса: способы получения (EXPLAIN PLAN, DBMS_XPLAN, EXPLAIN ANALYZE), порядок чтения плана, оценочные и фактические показатели.</span></a></li><li data-n="36"><a href="#q36"><b>36</b><span>Методы доступа к данным: полное сканирование таблицы, индексные сканирования (unique, range, full, fast full, index only), bitmap-сканирование.</span></a></li><li data-n="37"><a href="#q37"><b>37</b><span>Методы соединения таблиц: Nested Loops, Hash Join, Merge Join. Условия выбора метода оптимизатором, порядок соединения.</span></a></li><li data-n="38"><a href="#q38"><b>38</b><span>Приёмы оптимизации запросов: переписывание запросов, условия, допускающие использование индекса, подсказки оптимизатору, мониторинг производительности.</span></a></li></ol><h2>Раздел 5. Транзакции и конкурентный доступ</h2><ol><li data-n="39"><a href="#q39"><b>39</b><span>Транзакции: свойства ACID, управление транзакциями (COMMIT, ROLLBACK, SAVEPOINT), автономные транзакции, особенности DDL в транзакциях.</span></a></li><li data-n="40"><a href="#q40"><b>40</b><span>Аномалии конкурентного доступа (потерянное обновление, грязное, неповторяющееся и фантомное чтение, аномалия сериализации). Уровни изоляции и их реализация в Oracle и PostgreSQL.</span></a></li><li data-n="41"><a href="#q41"><b>41</b><span>Многоверсионное управление конкурентным доступом (MVCC): реализация в Oracle (undo, согласованное чтение) и PostgreSQL (версии строк, VACUUM).</span></a></li><li data-n="42"><a href="#q42"><b>42</b><span>Блокировки: строчные и табличные блокировки, режимы блокировок, SELECT … FOR UPDATE, NOWAIT и SKIP LOCKED, взаимоблокировки и их обнаружение.</span></a></li></ol><h2>Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</h2><ol><li data-n="43"><a href="#q43"><b>43</b><span>Языки PL/SQL и PL/pgSQL: структура блока, объявление переменных и типов (%TYPE, %ROWTYPE), управляющие конструкции, циклы, анонимные блоки.</span></a></li><li data-n="44"><a href="#q44"><b>44</b><span>Хранимые процедуры и функции: параметры и режимы их передачи, возвращаемые значения, права definer и invoker. Пакеты Oracle.</span></a></li><li data-n="45"><a href="#q45"><b>45</b><span>Курсоры: неявные и явные курсоры, атрибуты курсоров, курсорные циклы, курсорные переменные (REF CURSOR, refcursor).</span></a></li><li data-n="46"><a href="#q46"><b>46</b><span>Обработка ошибок: исключения, предопределённые и пользовательские исключения, RAISE, RAISE_APPLICATION_ERROR, GET STACKED DIAGNOSTICS, распространение исключений.</span></a></li><li data-n="47"><a href="#q47"><b>47</b><span>Триггеры: строчные и операторные, BEFORE, AFTER и INSTEAD OF триггеры, псевдозаписи OLD и NEW, порядок срабатывания, ограничения и риски использования.</span></a></li><li data-n="48"><a href="#q48"><b>48</b><span>DDL-триггеры и системные триггеры Oracle, событийные триггеры PostgreSQL (event triggers): назначение и примеры применения.</span></a></li><li data-n="49"><a href="#q49"><b>49</b><span>Коллекции PL/SQL (ассоциативные массивы, вложенные таблицы, VARRAY) и массивы PostgreSQL. Массовая обработка: BULK COLLECT и FORALL.</span></a></li><li data-n="50"><a href="#q50"><b>50</b><span>Динамический SQL: EXECUTE IMMEDIATE и DBMS_SQL в Oracle, EXECUTE в PL/pgSQL. SQL-инъекции и защита от них.</span></a></li></ol><h2>Раздел 7. Секционирование таблиц</h2><ol><li data-n="51"><a href="#q51"><b>51</b><span>Секционирование таблиц: назначение, виды секционирования (RANGE, LIST, HASH, составное), выбор ключа секционирования. Реализация в Oracle и PostgreSQL.</span></a></li><li data-n="52"><a href="#q52"><b>52</b><span>Отсечение секций (partition pruning), локальные и глобальные индексы секционированных таблиц, обслуживание секций: добавление, удаление, отсоединение, обмен.</span></a></li></ol><h2>Раздел 8. Безопасность и управление доступом</h2><ol><li data-n="53"><a href="#q53"><b>53</b><span>Безопасность баз данных: аутентификация, пользователи, схемы и роли, принцип наименьших привилегий. Особенности модели безопасности Oracle и PostgreSQL.</span></a></li><li data-n="54"><a href="#q54"><b>54</b><span>Системные и объектные привилегии: GRANT и REVOKE, WITH GRANT OPTION и WITH ADMIN OPTION, роли и наследование привилегий, привилегии по умолчанию.</span></a></li><li data-n="55"><a href="#q55"><b>55</b><span>Разграничение доступа на уровне строк: Oracle Virtual Private Database (VPD) и Row Level Security в PostgreSQL. Политики USING и WITH CHECK.</span></a></li><li data-n="56"><a href="#q56"><b>56</b><span>Аудит действий в базе данных: unified audit в Oracle, pgAudit и журналирование в PostgreSQL. Управление объёмом и хранением журналов аудита.</span></a></li></ol><h2>Раздел 9. Резервное копирование и восстановление</h2><ol><li data-n="57"><a href="#q57"><b>57</b><span>Стратегия резервного копирования: RPO и RTO, логические и физические копии, полные и инкрементальные копии, политика хранения, проверка копий.</span></a></li><li data-n="58"><a href="#q58"><b>58</b><span>Логическое резервное копирование: Oracle Data Pump (expdp, impdp), pg_dump, pg_dumpall и pg_restore. Возможности, ограничения, область применения.</span></a></li><li data-n="59"><a href="#q59"><b>59</b><span>Физическое резервное копирование и восстановление в Oracle: режим ARCHIVELOG, RMAN, команды BACKUP, RESTORE и RECOVER, каталог восстановления.</span></a></li><li data-n="60"><a href="#q60"><b>60</b><span>Физическое резервное копирование в PostgreSQL: pg_basebackup, непрерывное архивирование WAL, pgBackRest. Восстановление на момент времени (PITR).</span></a></li></ol><h2>Раздел 10. Высокая доступность и масштабирование</h2><ol><li data-n="61"><a href="#q61"><b>61</b><span>Высокая доступность баз данных: показатели доступности, единые точки отказа, RPO и RTO. Архитектурные подходы: резервный сервер, кластер с общим диском, кластер без разделяемых ресурсов.</span></a></li><li data-n="62"><a href="#q62"><b>62</b><span>Физическая потоковая репликация PostgreSQL: передача WAL, синхронный и асинхронный режимы, слоты репликации, горячий резерв (hot standby), конфликты на реплике.</span></a></li><li data-n="63"><a href="#q63"><b>63</b><span>Логическая репликация PostgreSQL: публикации и подписки, отличия от физической репликации, сценарии применения (миграция, обновление версии, интеграция).</span></a></li><li data-n="64"><a href="#q64"><b>64</b><span>Oracle Data Guard: физическая и логическая резервная база, транспорт и применение redo, режимы защиты, Active Data Guard.</span></a></li><li data-n="65"><a href="#q65"><b>65</b><span>Переключение ролей и автоматическое восстановление после отказа: switchover и failover, Data Guard Broker и Fast-Start Failover, Patroni для PostgreSQL, защита от split-brain.</span></a></li><li data-n="66"><a href="#q66"><b>66</b><span>Oracle Real Application Clusters: архитектура, общее хранилище, Cache Fusion, сервисы и балансировка подключений. Сравнение RAC и Data Guard.</span></a></li><li data-n="67"><a href="#q67"><b>67</b><span>Масштабирование баз данных: вертикальное и горизонтальное, реплики для чтения, шардирование, пулы соединений и балансировщики (PgBouncer, HAProxy).</span></a></li></ol>
+</div>
+</nav>
+</div>
+<main><div class="wrap"><header>
+<div class="hdr-row">
+<button id="menu" type="button">Оглавление <kbd>Ctrl+A</kbd></button>
+<span id="count"></span>
+<button id="rnd" type="button">Случайный билет</button>
+<button id="mark" type="button"></button>
+</div>
+<div class="qsearch">
+<div class="qsearch-box">
+<span class="qsearch-ico" aria-hidden="true">🔍</span>
+<input id="qfind" type="text" autocomplete="off" spellcheck="false" placeholder="Быстрый поиск по названию вопроса (допускаются опечатки)..." aria-label="Быстрый поиск по названию вопроса">
+<button id="qclear" class="qclear" type="button" hidden aria-label="Очистить поиск">×</button>
+</div>
+<div id="qres" class="qres" hidden role="listbox" aria-label="Результаты поиска"></div>
+</div>
+<progress id="bar" max="67" value="0" aria-label="Прогресс"></progress>
+</header>
+<article id="q1"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">1</span>Понятие базы данных и СУБД. Функции СУБД, уровни представления данных (внешний, концептуальный, внутренний), независимость данных.</h1><h4>База данных и СУБД</h4>
+<ul>
+<li><strong>База данных (БД)</strong> — организованная совокупность взаимосвязанных данных о предметной области, длительно хранимая и совместно используемая.</li>
+<li><strong>СУБД</strong> — программный комплекс для создания, изменения, поиска и защиты данных; посредник между данными и пользователями.</li>
+</ul>
+<p>Для эффективного обслуживания пользователей и приложений СУБД берёт на себя целый ряд базовых задач.</p>
+<h4>Функции СУБД</h4>
+<ul>
+<li>Управление данными во внешней памяти.</li>
+<li>Управление буферами оперативной памяти.</li>
+<li>Управление транзакциями.</li>
+<li>Журнализация изменений, резервное копирование и восстановление после сбоев.</li>
+<li>Поддержка языков БД (определения и манипулирования данными).</li>
+</ul>
+<p>Чтобы отделить пользовательские запросы от деталей физического хранения, в архитектуре БД выделяют три уровня абстракции.</p>
+<h4>Уровни представления данных (ANSI/SPARC)</h4>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Что описывает</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Внешний</strong></td>
+<td>Данные глазами конкретного пользователя или приложения</td>
+<td>Преподаватель видит только свою группу</td>
+</tr>
+<tr>
+<td><strong>Концептуальный</strong></td>
+<td>Логическую структуру всей БД: сущности, атрибуты, связи, ограничения</td>
+<td>Таблицы и ключи</td>
+</tr>
+<tr>
+<td><strong>Внутренний</strong></td>
+<td>Физическое размещение данных</td>
+<td>Файлы, блоки, индексы</td>
+</tr>
+</tbody>
+</table>
+<p>Между соседними уровнями СУБД поддерживает отображения (правила преобразования). Именно такое разделение обеспечивает одно из главных свойств современных БД — независимость данных.</p>
+<h4>Независимость данных</h4>
+<ul>
+<li><strong>Логическая</strong> — можно изменить концептуальную схему (добавить столбец, разделить таблицу), не переписывая приложения; часто обеспечивается представлениями.</li>
+<li><strong>Физическая</strong> — можно изменить способ хранения (создать индекс, перенести таблицу на другой диск), не меняя запросы. Обеспечить её проще, чем логическую.</li>
+</ul></article><article id="q2"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">2</span>Реляционная модель данных: отношения, атрибуты, домены, кортежи, ключи. Операции реляционной алгебры и их связь с SQL.</h1><p>В основе большинства современных СУБД лежит реляционная модель, оперирующая строго определёнными математическими понятиями.</p>
+<h4>Основные понятия</h4>
+<table>
+<thead>
+<tr>
+<th>Понятие</th>
+<th>Определение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Отношение</strong></td>
+<td>Множество кортежей одной структуры (представляется таблицей)</td>
+</tr>
+<tr>
+<td><strong>Атрибут</strong></td>
+<td>Именованный столбец</td>
+</tr>
+<tr>
+<td><strong>Домен</strong></td>
+<td>Множество допустимых значений атрибута</td>
+</tr>
+<tr>
+<td><strong>Кортеж</strong></td>
+<td>Строка: набор значений всех атрибутов</td>
+</tr>
+</tbody>
+</table>
+<p>Число атрибутов — <strong>степень</strong> отношения, число кортежей — <strong>кардинальность</strong>.</p>
+<p><strong>Свойства отношения:</strong> нет одинаковых кортежей; порядок строк и столбцов не важен; значения атомарны. Таблица SQL, в отличие от отношения, может содержать дубликаты и NULL.</p>
+<p>Для однозначной идентификации строк и связывания отношений между собой вводятся различные виды ключей.</p>
+<h4>Ключи</h4>
+<table>
+<thead>
+<tr>
+<th>Ключ</th>
+<th>Определение</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Суперключ</strong></td>
+<td>Любой набор атрибутов, однозначно определяющий кортеж</td>
+<td><code>{id, ФИО}</code></td>
+</tr>
+<tr>
+<td><strong>Потенциальный</strong></td>
+<td>Минимальный суперключ</td>
+<td><code>id</code>, <code>номер_зачётки</code>, <code>паспорт</code></td>
+</tr>
+<tr>
+<td><strong>Первичный (PK)</strong></td>
+<td>Выбранный потенциальный ключ: уникален и не NULL</td>
+<td><code>id</code></td>
+</tr>
+<tr>
+<td><strong>Альтернативный</strong></td>
+<td>Остальные потенциальные ключи</td>
+<td><code>паспорт</code></td>
+</tr>
+<tr>
+<td><strong>Составной</strong></td>
+<td>Ключ из двух и более атрибутов</td>
+<td><code>{id_студента, id_предмета}</code></td>
+</tr>
+<tr>
+<td><strong>Внешний (FK)</strong></td>
+<td>Ссылается на ключ другой или той же таблицы, обеспечивает ссылочную целостность</td>
+<td><code>id_группы</code></td>
+</tr>
+</tbody>
+</table>
+<p>Теоретическим фундаментом для манипулирования отношениями и построения запросов SQL выступает реляционная алгебра.</p>
+<h4>Реляционная алгебра и связь с SQL</h4>
+<p>Набор операций над отношениями, результат которых — снова отношение (<strong>замкнутость</strong>).</p>
+<table>
+<thead>
+<tr>
+<th>Операция</th>
+<th style="text-align: center;">Символ</th>
+<th>Действие</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Выборка</td>
+<td style="text-align: center;">$\sigma$</td>
+<td>Отбор строк по условию</td>
+<td><code>WHERE</code></td>
+</tr>
+<tr>
+<td>Проекция</td>
+<td style="text-align: center;">$\pi$</td>
+<td>Выбор столбцов без дублей</td>
+<td><code>SELECT DISTINCT</code></td>
+</tr>
+<tr>
+<td>Декартово произведение</td>
+<td style="text-align: center;">$\times$</td>
+<td>Все пары строк</td>
+<td><code>CROSS JOIN</code></td>
+</tr>
+<tr>
+<td>Объединение</td>
+<td style="text-align: center;">$\cup$</td>
+<td>Строки из обоих отношений</td>
+<td><code>UNION</code></td>
+</tr>
+<tr>
+<td>Разность</td>
+<td style="text-align: center;">$-$</td>
+<td>Строки первого, которых нет во втором</td>
+<td><code>EXCEPT</code> / <code>MINUS</code></td>
+</tr>
+<tr>
+<td>Переименование</td>
+<td style="text-align: center;">$\rho$</td>
+<td>Новые имена</td>
+<td><code>AS</code></td>
+</tr>
+<tr>
+<td>Соединение</td>
+<td style="text-align: center;">$\bowtie$</td>
+<td>Произведение с выборкой</td>
+<td><code>JOIN</code></td>
+</tr>
+<tr>
+<td>Пересечение</td>
+<td style="text-align: center;">$\cap$</td>
+<td>Общие строки</td>
+<td><code>INTERSECT</code></td>
+</tr>
+<tr>
+<td>Деление</td>
+<td style="text-align: center;">$\div$</td>
+<td>Ответ на запросы со словом «все»</td>
+<td>двойной <code>NOT EXISTS</code></td>
+</tr>
+</tbody>
+</table>
+<p>Первые шесть операций — базовые, остальные выражаются через них. Алгебра <strong>процедурна</strong> (что и в каком порядке делать), SQL <strong>декларативен</strong> (что получить). Оптимизатор переводит запрос в алгебраическое выражение и преобразует его.</p></article><article id="q3"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">3</span>Нормализация отношений: функциональные зависимости, аномалии модификации, нормальные формы 1НФ, 2НФ, 3НФ, НФБК. Денормализация и её обоснование.</h1><p><strong>Нормализация</strong> — разбиение отношений на связанные меньшие для устранения избыточности и аномалий. В основе этого процесса лежит анализ функциональных зависимостей между атрибутами.</p>
+<h4>Функциональные зависимости</h4>
+<p>$X \to Y$: каждому значению $X$ соответствует ровно одно значение $Y$ (<code>номер_зачётки</code> $\to$ <code>ФИО</code>).</p>
+<p>Если структура таблицы спроектирована без учёта этих зависимостей, при работе с данными возникают аномалии модификации.</p>
+<h4>Аномалии модификации</h4>
+<ul>
+<li><strong>Вставки</strong> — нельзя добавить одну сущность без другой (группу без студентов).</li>
+<li><strong>Обновления</strong> — один факт нужно менять во многих строках; пропуск даёт противоречие.</li>
+<li><strong>Удаления</strong> — вместе с одними данными теряются другие (с последним студентом исчезает группа).</li>
+</ul>
+<p>Чтобы последовательно устранить перечисленные аномалии, отношения приводят к нормальным формам.</p>
+<h4>Нормальные формы</h4>
+<table>
+<thead>
+<tr>
+<th>Форма</th>
+<th>Требование</th>
+<th>Пример приведения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1НФ</strong></td>
+<td>Значения атомарны, нет повторяющихся групп</td>
+<td>Список телефонов разнести по строкам</td>
+</tr>
+<tr>
+<td><strong>2НФ</strong></td>
+<td>1НФ и нет частичных зависимостей неключевых атрибутов от составного ключа</td>
+<td>Из <code>{id_студента, id_предмета, оценка, ФИО}</code> вынести <code>ФИО</code></td>
+</tr>
+<tr>
+<td><strong>3НФ</strong></td>
+<td>2НФ и нет транзитивных зависимостей ($PK \to A \to B$)</td>
+<td>Из <code>{id_студента, id_группы, куратор}</code> вынести <code>{id_группы, куратор}</code></td>
+</tr>
+<tr>
+<td><strong>НФБК</strong></td>
+<td>В каждой нетривиальной зависимости $X \to Y$ левая часть — суперключ</td>
+<td><code>{студент, предмет, преподаватель}</code> при <code>преподаватель</code> $\to$ <code>предмет</code> разделить на <code>{преподаватель, предмет}</code> и <code>{студент, преподаватель}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Декомпозиция должна быть <strong>без потерь</strong> и по возможности сохранять зависимости. Однако на практике строгая нормализация иногда снижает скорость чтения, и тогда прибегают к обратному процессу — денормализации.</p>
+<h4>Денормализация и её обоснование</h4>
+<p>Осознанное введение избыточности ради ускорения чтения, применяется после нормализации.</p>
+<ul>
+<li><strong>Когда оправдана:</strong> дорогие частые <code>JOIN</code>; хранение готовых агрегатов (сумма заказа); аналитические хранилища.</li>
+<li><strong>Плата:</strong> лишнее место, более медленная и сложная запись, риск рассинхронизации (нужны триггеры или контроль в приложении).</li>
+</ul></article><article id="q4"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">4</span>Проектирование базы данных: модель «сущность – связь», типы связей и их мощность, переход от ER-модели к реляционной схеме.</h1><p>Проектирование базы данных обычно начинается с создания концептуальной модели, наиболее популярным вариантом которой является ER-модель.</p>
+<h4>Модель «сущность — связь» (ER, П. Чен)</h4>
+<p>Концептуальная модель предметной области, не зависящая от СУБД.</p>
+<ul>
+<li><strong>Сущность</strong> — класс объектов. <strong>Сильная</strong> имеет свой идентификатор, <strong>слабая</strong> идентифицируется только через владельца.</li>
+<li><strong>Атрибут</strong> — свойство: простой, составной (адрес), многозначный (телефоны), производный (возраст), ключевой.</li>
+<li><strong>Связь</strong> — ассоциация сущностей: унарная (рекурсивная), бинарная, $n$-арная.</li>
+</ul>
+<p>Ключевой характеристикой связей между сущностями является их тип и мощность (кардинальность).</p>
+<h4>Типы связей и мощность</h4>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Смысл</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1:1</strong></td>
+<td>Не более одного с каждой стороны</td>
+<td>сотрудник — пропуск</td>
+</tr>
+<tr>
+<td><strong>1:N</strong></td>
+<td>Одному A много B, у B один A</td>
+<td>отдел — сотрудники</td>
+</tr>
+<tr>
+<td><strong>M:N</strong></td>
+<td>Много с обеих сторон</td>
+<td>студенты — курсы</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Обязательность участия:</strong> минимум 1 (обязательное) или 0 (необязательное).</p>
+<p>После построения ER-диаграммы её преобразуют в логическую реляционную схему по чётким правилам.</p>
+<h4>Переход к реляционной схеме</h4>
+<table>
+<thead>
+<tr>
+<th>Элемент ER</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сущность</td>
+<td>Таблица, идентификатор — PK, атрибуты — столбцы</td>
+</tr>
+<tr>
+<td>Составной атрибут</td>
+<td>Несколько столбцов</td>
+</tr>
+<tr>
+<td>Многозначный атрибут</td>
+<td>Отдельная таблица с FK</td>
+</tr>
+<tr>
+<td>Производный атрибут</td>
+<td>Обычно не хранится</td>
+</tr>
+<tr>
+<td>Слабая сущность</td>
+<td>PK = ключ владельца (FK) + частичный ключ</td>
+</tr>
+<tr>
+<td>Связь 1:1</td>
+<td>FK с <code>UNIQUE</code> на стороне обязательного участия либо одна таблица</td>
+</tr>
+<tr>
+<td>Связь 1:N</td>
+<td>FK на стороне N (<code>NOT NULL</code>, если участие обязательно)</td>
+</tr>
+<tr>
+<td>Связь M:N</td>
+<td>Связующая таблица с двумя FK; здесь же атрибуты связи</td>
+</tr>
+<tr>
+<td>$n$-арная связь</td>
+<td>Отдельная таблица с FK на все сущности</td>
+</tr>
+<tr>
+<td>Рекурсивная связь</td>
+<td>FK на PK той же таблицы</td>
+</tr>
+</tbody>
+</table></article><article id="q5"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">5</span>Архитектура Oracle Database: экземпляр и база данных, структуры памяти (SGA, PGA), фоновые процессы, управляющие файлы, файлы данных и журналы.</h1><p>В архитектуре Oracle чётко разделяют работающее в памяти окружение и постоянное хранилище на диске.</p>
+<h4>Экземпляр и база данных</h4>
+<ul>
+<li><strong>База данных</strong> — набор файлов на диске.</li>
+<li><strong>Экземпляр</strong> — память и фоновые процессы, обслуживающие эти файлы. Обычно один на базу, в RAC несколько.</li>
+</ul>
+<p>Память экземпляра делится на общую область и приватную память процессов.</p>
+<h4>Структуры памяти</h4>
+<ul>
+<li><strong>SGA</strong> (общая): буферный кэш (копии блоков, в том числе «грязные»), shared pool (разобранный SQL, планы, кэш словаря), redo log buffer, large pool, Java pool, streams pool.</li>
+<li><strong>PGA</strong> (частная память серверного процесса): сортировки, хеш-соединения, состояние сессии.</li>
+</ul>
+<p>Взаимодействие между памятью и дисковыми файлами обеспечивают специализированные фоновые процессы.</p>
+<h4>Фоновые процессы</h4>
+<table>
+<thead>
+<tr>
+<th>Процесс</th>
+<th>Функция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DBWn</strong></td>
+<td>Пишет грязные блоки в файлы данных</td>
+</tr>
+<tr>
+<td><strong>LGWR</strong></td>
+<td>Пишет буфер журнала в redo log, в том числе при COMMIT</td>
+</tr>
+<tr>
+<td><strong>CKPT</strong></td>
+<td>Фиксирует контрольные точки</td>
+</tr>
+<tr>
+<td><strong>SMON</strong></td>
+<td>Восстановление экземпляра после сбоя</td>
+</tr>
+<tr>
+<td><strong>PMON</strong></td>
+<td>Очистка после аварийно завершённых процессов</td>
+</tr>
+<tr>
+<td><strong>ARCn</strong></td>
+<td>Архивирует журналы (режим ARCHIVELOG)</td>
+</tr>
+</tbody>
+</table>
+<p>Вся эта подсистема памяти и процессов опирается на физические файлы базы данных.</p>
+<h4>Файлы</h4>
+<ul>
+<li><strong>Управляющие</strong> — структура БД, расположение файлов, номера изменений; дублируются.</li>
+<li><strong>Файлы данных</strong> — таблицы, индексы, undo.</li>
+<li><strong>Online redo logs</strong> — не менее двух групп, заполняются по кругу.</li>
+<li>Также: файл параметров, файл паролей, архивные журналы.</li>
+</ul></article><article id="q6"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">6</span>Архитектура PostgreSQL: процессная модель, разделяемая память, кластер баз данных и его файловая структура. Сравнение с архитектурой Oracle.</h1><p>В отличие от некоторых многопоточных СУБД, PostgreSQL построен на классической процессной модели.</p>
+<h4>Процессная модель</h4>
+<p>«Одно соединение — один процесс»: <strong>postmaster</strong> принимает подключения и порождает <strong>backend</strong>, который разбирает и выполняет запросы клиента.</p>
+<p>Фоновые процессы: checkpointer, background writer, WAL writer, autovacuum launcher и workers, archiver, walsender/walreceiver.</p>
+<p>Для координации этих процессов и ускорения обработки запросов используется разделяемая и локальная память.</p>
+<h4>Память</h4>
+<ul>
+<li><strong>Разделяемая:</strong> shared buffers, буферы WAL, таблица блокировок, статусы транзакций.</li>
+<li><strong>Локальная:</strong> <code>work_mem</code> (сортировки, хеши), <code>maintenance_work_mem</code> (VACUUM, индексы), <code>temp_buffers</code>.</li>
+</ul>
+<p>На диске все данные и настройки сервера организованы в виде кластера баз данных.</p>
+<h4>Кластер баз данных и файловая структура</h4>
+<p>Кластер — набор баз под управлением одного сервера в каталоге <strong>PGDATA</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Элемент</th>
+<th>Содержимое</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base/</code></td>
+<td>Файлы баз данных</td>
+</tr>
+<tr>
+<td><code>global/</code></td>
+<td>Общие системные каталоги</td>
+</tr>
+<tr>
+<td><code>pg_wal/</code></td>
+<td>Журнал WAL</td>
+</tr>
+<tr>
+<td><code>pg_xact/</code></td>
+<td>Статусы транзакций</td>
+</tr>
+<tr>
+<td><code>pg_tblspc/</code></td>
+<td>Ссылки на табличные пространства</td>
+</tr>
+<tr>
+<td><code>postgresql.conf</code>, <code>pg_hba.conf</code></td>
+<td>Настройки и аутентификация</td>
+</tr>
+</tbody>
+</table>
+<p>Таблица и индекс — отдельные файлы (сегменты по 1 ГБ) с картами свободного пространства (FSM); у таблиц есть и карта видимости (VM).</p>
+<p>Нагляднее всего особенности PostgreSQL видны при сопоставлении с архитектурой Oracle.</p>
+<h4>Сравнение с Oracle</h4>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>PostgreSQL</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Соединения</td>
+<td>Процесс на соединение, внешний пулер (PgBouncer)</td>
+<td>Dedicated или shared server</td>
+</tr>
+<tr>
+<td>Кэш планов</td>
+<td>В пределах сессии</td>
+<td>Общий (shared pool)</td>
+</tr>
+<tr>
+<td>Старые версии строк</td>
+<td>В самой таблице, нужен VACUUM</td>
+<td>В undo</td>
+</tr>
+<tr>
+<td>Хранение</td>
+<td>Отдельные файлы на объект</td>
+<td>Объекты внутри файлов данных</td>
+</tr>
+<tr>
+<td>Журнал</td>
+<td>WAL</td>
+<td>Redo log</td>
+</tr>
+</tbody>
+</table></article><article id="q7"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">7</span>Логическая и физическая организация хранения данных: табличные пространства, сегменты, экстенты, блоки (страницы), строки и их размещение.</h1><p>СУБД разделяет <strong>логическую</strong> структуру (с ней работают) и <strong>физическую</strong> (файлы ОС). В Oracle эта логическая организация выстроена в строгую четырёхуровневую иерархию.</p>
+<h4>Иерархия Oracle</h4>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Табличное пространство</strong></td>
+<td>Контейнер из файлов данных (SYSTEM, SYSAUX, UNDO, TEMP, пользовательские)</td>
+</tr>
+<tr>
+<td><strong>Сегмент</strong></td>
+<td>Место, занимаемое объектом (таблицей, индексом, секцией)</td>
+</tr>
+<tr>
+<td><strong>Экстент</strong></td>
+<td>Непрерывная группа блоков, выделяемая при росте</td>
+</tr>
+<tr>
+<td><strong>Блок</strong></td>
+<td>Минимальная единица ввода-вывода, обычно 8 КБ</td>
+</tr>
+</tbody>
+</table>
+<p>Внутри блоков располагаются сами строки, и их физическое размещение напрямую влияет на производительность.</p>
+<h4>Строки и их размещение (Oracle)</h4>
+<ul>
+<li>Блок: заголовок, каталог строк, свободное место, строки. <strong>PCTFREE</strong> — резерв под обновления.</li>
+<li><strong>ROWID</strong> — адрес строки: объект, файл, блок, позиция.</li>
+<li><strong>Миграция</strong> — строка после обновления переехала в другой блок, на месте осталась ссылка.</li>
+<li><strong>Сцепление (chaining)</strong> — строка больше блока и разбита на части.</li>
+<li><strong>HWM</strong> — граница использованных блоков; <code>DELETE</code> её не понижает, <code>TRUNCATE</code> понижает.</li>
+</ul>
+<p>В PostgreSQL логическая и физическая организация хранения устроена проще, но имеет свои важные особенности.</p>
+<h4>PostgreSQL</h4>
+<ul>
+<li>Табличное пространство — каталог ОС (<code>pg_default</code>, <code>pg_global</code>). Уровня экстентов нет.</li>
+<li>Таблица — файл из <strong>страниц</strong> по 8 КБ: заголовок, указатели на строки, свободное место, кортежи.</li>
+<li><strong>ctid</strong> — адрес версии строки (страница, номер указателя), меняется при обновлении.</li>
+<li>Кортеж не пересекает границу страницы; большие значения сжимаются и выносятся в <strong>TOAST</strong>.</li>
+<li><strong>fillfactor</strong> — аналог PCTFREE, помогает выполнять HOT-обновления.</li>
+</ul></article><article id="q8"><p class="sec">Раздел 1. Основы баз данных и архитектура СУБД</p><h1><span class="num">8</span>Журнал повторного выполнения (redo в Oracle, WAL в PostgreSQL): назначение, контрольные точки, роль журнала в восстановлении после сбоя.</h1><p>Для обеспечения долговечности транзакций и защиты данных от сбоев в СУБД используется механизм журналирования.</p>
+<h4>Назначение</h4>
+<p>Журнал — последовательная запись всех изменений (<strong>redo</strong> в Oracle, <strong>WAL</strong> в PostgreSQL). Правило упреждающей записи: <strong>запись журнала попадает на диск раньше изменённой страницы</strong>. Поэтому при COMMIT достаточно сохранить журнал, а страницы записать позже.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Oracle</th>
+<th>PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Хранение</td>
+<td>Группы online redo logs, заполняются по кругу</td>
+<td>Сегменты по 16 МБ в <code>pg_wal</code></td>
+</tr>
+<tr>
+<td>Позиция</td>
+<td>SCN (номер изменения), адрес в redo</td>
+<td>LSN</td>
+</tr>
+<tr>
+<td>Архив</td>
+<td>Режим ARCHIVELOG</td>
+<td><code>archive_mode</code></td>
+</tr>
+<tr>
+<td>Защита от частичной записи страницы</td>
+<td>Средства проверки блоков и восстановления</td>
+<td><code>full_page_writes</code></td>
+</tr>
+</tbody>
+</table>
+<p>Чтобы при перезапуске не приходилось проигрывать журнал с самого начала работы базы, периодически выполняются контрольные точки.</p>
+<h4>Контрольные точки</h4>
+<p>Изменённые страницы записываются в файлы данных, и это отмечается. Восстановление начинается с последней контрольной точки. Частые точки ускоряют восстановление, но увеличивают нагрузку на диск.</p>
+<p>Именно сочетание контрольных точек и записей журнала позволяет автоматически вернуть БД в согласованное состояние после аварии.</p>
+<h4>Восстановление после сбоя</h4>
+<p>Выполняется автоматически при запуске.</p>
+<ul>
+<li><strong>Oracle:</strong> накат по redo (roll forward), затем откат незавершённых транзакций по undo (roll back).</li>
+<li><strong>PostgreSQL:</strong> только накат WAL; версии незавершённых транзакций остаются невидимыми.</li>
+</ul>
+<p>Журнал также используется для восстановления на момент времени и репликации. <strong>Redo</strong> повторяет изменение, <strong>undo</strong> отменяет.</p></article><article id="q9"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">9</span>Язык SQL: категории операторов (DDL, DML, DCL, TCL), стандарты SQL и диалекты СУБД. Типы данных в Oracle и PostgreSQL.</h1><p>Язык SQL объединяет множество команд, которые по своему назначению делятся на четыре основные категории.</p>
+<h4>Категории операторов</h4>
+<table>
+<thead>
+<tr>
+<th>Категория</th>
+<th>Назначение</th>
+<th>Операторы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DDL</strong></td>
+<td>Определение структуры</td>
+<td>CREATE, ALTER, DROP, TRUNCATE</td>
+</tr>
+<tr>
+<td><strong>DML</strong></td>
+<td>Работа с данными</td>
+<td>SELECT, INSERT, UPDATE, DELETE, MERGE</td>
+</tr>
+<tr>
+<td><strong>DCL</strong></td>
+<td>Управление правами</td>
+<td>GRANT, REVOKE</td>
+</tr>
+<tr>
+<td><strong>TCL</strong></td>
+<td>Управление транзакциями</td>
+<td>COMMIT, ROLLBACK, SAVEPOINT</td>
+</tr>
+</tbody>
+</table>
+<p>SELECT иногда выделяют в отдельную категорию DQL. Единая основа языка закреплена в международных стандартах, однако каждая СУБД развивает собственный диалект.</p>
+<h4>Стандарты и диалекты</h4>
+<p>SQL стандартизован ANSI и ISO: SQL-86 (первый), SQL-92 (явный синтаксис соединений), SQL:1999 (рекурсия, триггеры), SQL:2003 (оконные функции, MERGE), далее темпоральные данные, JSON, графы. <strong>Диалект</strong> — реализация стандарта с расширениями конкретной СУБД (PL/SQL, PL/pgSQL).</p>
+<p>Различия между диалектами особенно заметны в системе типов данных.</p>
+<h4>Типы данных</h4>
+<table>
+<thead>
+<tr>
+<th>Группа</th>
+<th>Oracle</th>
+<th>PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Числа</td>
+<td>NUMBER(p,s), BINARY_FLOAT, BINARY_DOUBLE</td>
+<td>smallint, integer, bigint, numeric, real, double precision</td>
+</tr>
+<tr>
+<td>Строки</td>
+<td>CHAR, VARCHAR2, CLOB</td>
+<td>char, varchar, text</td>
+</tr>
+<tr>
+<td>Двоичные</td>
+<td>RAW, BLOB</td>
+<td>bytea</td>
+</tr>
+<tr>
+<td>Дата и время</td>
+<td>DATE (с временем), TIMESTAMP, INTERVAL</td>
+<td>date (только дата), time, timestamp, interval</td>
+</tr>
+<tr>
+<td>Логический</td>
+<td>boolean с 23ai</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td>Особые</td>
+<td>XMLType, JSON (21c)</td>
+<td>jsonb, uuid, массивы, диапазоны, сетевые, пользовательские</td>
+</tr>
+</tbody>
+</table>
+<p>Деньги хранят в точных типах (NUMBER, numeric).</p></article><article id="q10"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">10</span>Значение NULL и трёхзначная логика в SQL: влияние NULL на сравнения, агрегатные функции, сортировку, ограничения и функции обработки NULL.</h1><p><strong>NULL</strong> — отсутствие значения (неизвестно или неприменимо). Это не 0 и не пустая строка; однако Oracle считает пустую строку NULL. Наличие NULL меняет привычную булеву логику на трёхзначную.</p>
+<h4>Трёхзначная логика и сравнения</h4>
+<p>Значения: TRUE, FALSE, UNKNOWN. Любое сравнение с NULL, включая <code>NULL = NULL</code>, даёт UNKNOWN; проверка — <code>IS NULL</code>, <code>IS NOT NULL</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Выражение</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FALSE AND UNKNOWN</td>
+<td>FALSE</td>
+</tr>
+<tr>
+<td>TRUE AND UNKNOWN</td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td>TRUE OR UNKNOWN</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>FALSE OR UNKNOWN</td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td>NOT UNKNOWN</td>
+<td>UNKNOWN</td>
+</tr>
+</tbody>
+</table>
+<p><code>WHERE</code>, <code>HAVING</code>, <code>ON</code> пропускают только TRUE. Арифметика с NULL даёт NULL. Конкатенация: в PostgreSQL даёт NULL, в Oracle NULL пропускается.</p>
+<p>Особые правила действуют и при вычислении агрегатов над столбцами с пустыми значениями.</p>
+<h4>Агрегатные функции</h4>
+<ul>
+<li>Игнорируют NULL; <code>COUNT(*)</code> считает все строки, <code>COUNT(столбец)</code> — только непустые.</li>
+<li><code>AVG</code> делит на число непустых значений.</li>
+<li>Без значений <code>SUM</code> даёт NULL, <code>COUNT</code> — 0.</li>
+<li>В <code>GROUP BY</code> и <code>DISTINCT</code> все NULL считаются одинаковыми.</li>
+</ul>
+<p>Не менее важно учитывать поведение NULL при упорядочивании результатов запроса.</p>
+<h4>Сортировка</h4>
+<p>По умолчанию в Oracle и PostgreSQL NULL считается наибольшим; меняется через <code>NULLS FIRST</code> / <code>NULLS LAST</code>.</p>
+<p>Свои нюансы имеет и проверка ограничений целостности при появлении NULL.</p>
+<h4>Ограничения</h4>
+<p>CHECK пропускает UNKNOWN; UNIQUE обычно допускает несколько NULL; пустой внешний ключ не проверяется; PRIMARY KEY запрещает NULL.</p>
+<p>Чтобы корректно заменять или сравнивать пустые значения в запросах, используют встроенные функции.</p>
+<h4>Функции обработки NULL</h4>
+<table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COALESCE(a, b, …)</code></td>
+<td>Первое не NULL значение</td>
+</tr>
+<tr>
+<td><code>NULLIF(a, b)</code></td>
+<td>NULL, если a = b: <code>x / NULLIF(y, 0)</code></td>
+</tr>
+<tr>
+<td><code>NVL(a, b)</code> (Oracle)</td>
+<td>b, если a — NULL</td>
+</tr>
+<tr>
+<td><code>NVL2(a, b, c)</code> (Oracle)</td>
+<td>b, если a не NULL, иначе c</td>
+</tr>
+<tr>
+<td><code>IS DISTINCT FROM</code> (PostgreSQL)</td>
+<td>Сравнение, где два NULL равны</td>
+</tr>
+</tbody>
+</table></article><article id="q11"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">11</span>Операторы DDL: создание, изменение и удаление таблиц и других объектов схемы. Последовательности и столбцы IDENTITY, суррогатные и естественные ключи.</h1><p>Операторы DDL задают структуру базы данных, и чаще всего они применяются для работы с таблицами.</p>
+<h4>Создание, изменение и удаление таблиц</h4>
+<pre><code class="language-sql">CREATE TABLE emp (
+  id     int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email  varchar(100) NOT NULL UNIQUE,
+  salary numeric(10,2) DEFAULT 0 CHECK (salary &gt;= 0)
+);
+ALTER TABLE emp ADD hired date;
+ALTER TABLE emp DROP COLUMN hired;
+TRUNCATE TABLE emp;  -- удалить все строки, структура остаётся
+DROP TABLE emp;      -- удалить таблицу с данными
+</code></pre>
+<p>Изменение типа: <code>MODIFY</code> (Oracle), <code>ALTER COLUMN … TYPE</code> (PostgreSQL). В Oracle DDL неявно фиксирует транзакцию, в PostgreSQL большинство DDL транзакционны.</p>
+<p>Аналогичный синтаксис используется и для остальных объектов схемы.</p>
+<h4>Другие объекты схемы</h4>
+<p>Для представлений, индексов, последовательностей и прочих объектов применяются те же <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>:</p>
+<pre><code class="language-sql">CREATE VIEW v AS SELECT id, email FROM emp;
+CREATE INDEX emp_salary_i ON emp (salary);
+</code></pre>
+<p>Для автоматической генерации уникальных идентификаторов при вставке строк служат последовательности и столбцы IDENTITY.</p>
+<h4>Последовательности и IDENTITY</h4>
+<ul>
+<li><strong>Sequence</strong> — генератор уникальных чисел: <code>CREATE SEQUENCE s;</code>, значения через NEXTVAL и CURRVAL. Не откатывается, поэтому возможны пропуски.</li>
+<li><strong>IDENTITY</strong> — столбец с автоматическим значением из связанной последовательности. <code>GENERATED ALWAYS</code> не даёт задать значение вручную обычной вставкой, <code>BY DEFAULT</code> даёт.</li>
+</ul>
+<p>При проектировании таблиц важно решить, использовать ли такие искусственные идентификаторы или опираться на данные предметной области.</p>
+<h4>Естественные и суррогатные ключи</h4>
+<table>
+<thead>
+<tr>
+<th>Ключ</th>
+<th>Что это</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Естественный</strong></td>
+<td>Данные предметной области (паспорт, ИНН)</td>
+<td>Понятен, имеет смысл</td>
+<td>Может меняться, бывает длинным</td>
+</tr>
+<tr>
+<td><strong>Суррогатный</strong></td>
+<td>Искусственный (число, UUID)</td>
+<td>Неизменен, удобен для ссылок</td>
+<td>Не защищает от логических дубликатов</td>
+</tr>
+</tbody>
+</table>
+<p>На практике: суррогатный PK плюс <code>UNIQUE</code> на естественные атрибуты.</p></article><article id="q12"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">12</span>Ограничения целостности (constraints): виды ограничений, их назначение, именование, включение и отключение, отложенная проверка (DEFERRABLE).</h1><p><strong>Ограничение целостности</strong> — правило, объявленное в БД и проверяемое СУБД при любом изменении. В SQL поддерживается несколько основных видов таких ограничений.</p>
+<h4>Виды и назначение</h4>
+<table>
+<thead>
+<tr>
+<th>Ограничение</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOT NULL</code></td>
+<td>Значение обязательно</td>
+</tr>
+<tr>
+<td><code>UNIQUE</code></td>
+<td>Без повторов</td>
+</tr>
+<tr>
+<td><code>PRIMARY KEY</code></td>
+<td>Уникальность + NOT NULL, один на таблицу</td>
+</tr>
+<tr>
+<td><code>FOREIGN KEY</code></td>
+<td>Значение должно существовать в родительской таблице</td>
+</tr>
+<tr>
+<td><code>CHECK</code></td>
+<td>Произвольное условие на строку</td>
+</tr>
+<tr>
+<td><code>EXCLUDE</code> (PostgreSQL)</td>
+<td>Запрет конфликтующих строк (пересекающиеся брони)</td>
+</tr>
+</tbody>
+</table>
+<p>Действия FK при удалении: NO ACTION (по умолчанию), CASCADE, SET NULL; в PostgreSQL также RESTRICT, SET DEFAULT и ON UPDATE.</p>
+<p>Чтобы с ограничениями было удобно работать при сопровождении БД, им принято давать явные имена.</p>
+<h4>Именование</h4>
+<p>Осмысленные имена: <code>pk_emp</code>, <code>fk_emp_dept</code>, <code>ck_emp_salary</code> — так понятны ошибки и проще изменение.</p>
+<p>Иногда, например при массовой загрузке данных, проверки нужно временно отключить или добавить без немедленной валидации.</p>
+<h4>Включение и отключение</h4>
+<ul>
+<li><strong>Oracle:</strong> <code>ENABLE</code> / <code>DISABLE</code>; <code>VALIDATE</code> проверяет существующие строки, <code>NOVALIDATE</code> — только новые изменения.</li>
+<li><strong>PostgreSQL:</strong> универсального отключения нет; <code>CHECK</code> и <code>FK</code> добавляют с <code>NOT VALID</code>, позже <code>VALIDATE CONSTRAINT</code>.</li>
+</ul>
+<p>В ситуациях, когда целостность временно нарушается внутри транзакции, помогает механизм отложенной проверки.</p>
+<h4>Отложенная проверка (DEFERRABLE)</h4>
+<ul>
+<li><code>INITIALLY IMMEDIATE</code> — проверка после оператора; <code>INITIALLY DEFERRED</code> — при COMMIT; переключение: <code>SET CONSTRAINTS</code>.</li>
+<li>Нужна, например, при взаимных ссылках таблиц.</li>
+<li>В PostgreSQL откладываются UNIQUE, PK, FK, EXCLUDE, но не CHECK и NOT NULL.</li>
+</ul></article><article id="q13"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">13</span>Операторы DML: INSERT, UPDATE, DELETE, MERGE (INSERT … ON CONFLICT). Особенности массовой модификации данных, предложение RETURNING.</h1><p>Базовые операции изменения содержимого таблиц выполняются тремя классическими операторами DML.</p>
+<h4>INSERT, UPDATE, DELETE</h4>
+<pre><code class="language-sql">INSERT INTO emp (id, name) VALUES (1, 'Ann');
+INSERT INTO archive SELECT * FROM emp WHERE fired = 'Y';
+UPDATE emp SET salary = salary * 1.1 WHERE dept_id = 10;
+DELETE FROM emp WHERE id = 1;
+</code></pre>
+<p>Без <code>WHERE</code> UPDATE и DELETE затрагивают всю таблицу. Изменения постоянны после COMMIT.</p>
+<p>Когда требуется совместить вставку новых и обновление существующих записей в одном действии, используют MERGE или ON CONFLICT.</p>
+<h4>MERGE и INSERT … ON CONFLICT</h4>
+<p><strong>MERGE</strong> (Oracle; PostgreSQL 15+) обновляет существующие строки и добавляет отсутствующие:</p>
+<pre><code class="language-sql">MERGE INTO stock t USING delivery s ON (t.id = s.id)
+WHEN MATCHED THEN UPDATE SET qty = t.qty + s.qty
+WHEN NOT MATCHED THEN INSERT (id, qty) VALUES (s.id, s.qty);
+</code></pre>
+<p><strong>ON CONFLICT</strong> (PostgreSQL, «upsert») опирается на уникальный индекс, выполняет <code>DO UPDATE</code> или <code>DO NOTHING</code>, устойчив к одновременным вставкам; <code>EXCLUDED</code> — вставляемые значения.</p>
+<p>При изменении больших объёмов данных необходимо учитывать нагрузку на журнал, блокировки и индексы.</p>
+<h4>Массовая модификация</h4>
+<ul>
+<li>Один оператор на множество строк эффективнее построчного цикла.</li>
+<li>Растут redo/WAL, undo или число версий строк; строки заблокированы до конца транзакции — очень большие изменения делят на порции.</li>
+<li>Быстрая загрузка: <code>COPY</code> (PostgreSQL), SQL*Loader и подсказка <code>APPEND</code> (Oracle, запись выше HWM).</li>
+<li>Иногда выгодно перестроить индексы после загрузки и обновить статистику.</li>
+</ul>
+<p>Чтобы сразу получить сгенерированные ключи или обновлённые значения без повторного запроса, применяется предложение RETURNING.</p>
+<h4>RETURNING</h4>
+<p>Возвращает значения изменённых строк без отдельного SELECT: <code>INSERT … RETURNING id</code>; в Oracle — <code>RETURNING … INTO переменная</code>.</p></article><article id="q14"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">14</span>Оператор SELECT: структура запроса, логический порядок выполнения предложений, фильтрация, сортировка, устранение дубликатов, ограничение числа строк.</h1><p>Основным инструментом извлечения данных в SQL является оператор SELECT, имеющий строго определённый синтаксический каркас.</p>
+<h4>Структура запроса</h4>
+<pre><code class="language-sql">SELECT [DISTINCT] выражения
+FROM источники
+WHERE условие_строк
+GROUP BY выражения
+HAVING условие_групп
+ORDER BY выражения;
+</code></pre>
+<p>При этом порядок, в котором СУБД логически обрабатывает эти предложения, отличается от порядка их записи.</p>
+<h4>Логический порядок выполнения</h4>
+<p>FROM и JOIN $\to$ WHERE $\to$ GROUP BY $\to$ HAVING $\to$ оконные функции и SELECT $\to$ DISTINCT $\to$ операции над множествами $\to$ ORDER BY $\to$ ограничение строк.</p>
+<p>Поэтому псевдоним из SELECT нельзя использовать в WHERE, но можно в ORDER BY.</p>
+<p>Первичным отбором нужных записей управляет предложение WHERE.</p>
+<h4>Фильтрация</h4>
+<p>Операторы сравнения, <code>BETWEEN</code> (границы включены), <code>IN</code>, <code>LIKE</code> (<code>%</code> — любое число символов, <code>_</code> — один), <code>IS NULL</code>. Приоритет: NOT, AND, OR.</p>
+<p>Для задания предсказуемого порядка вывода отобранных строк служит сортировка.</p>
+<h4>Сортировка</h4>
+<p><code>ORDER BY</code> с <code>ASC</code> / <code>DESC</code>, по нескольким выражениям. Без него порядок строк не гарантирован.</p>
+<p>Если в итоговом наборе нужно оставить только уникальные строки, применяют устранение дубликатов.</p>
+<h4>Устранение дубликатов</h4>
+<p><code>DISTINCT</code> сравнивает все выбранные столбцы; <code>DISTINCT ON</code> (PostgreSQL) оставляет первую строку для каждого значения выражения.</p>
+<p>Наконец, для постраничного вывода или выбора первых нескольких записей используют ограничение числа строк.</p>
+<h4>Ограничение числа строк</h4>
+<ul>
+<li>Стандарт: <code>OFFSET m ROWS FETCH FIRST n ROWS ONLY</code> (или <code>WITH TIES</code> — с равными последней).</li>
+<li>PostgreSQL: <code>LIMIT n OFFSET m</code>.</li>
+<li>Старый Oracle: <code>ROWNUM</code> присваивается до сортировки, поэтому сортируют в подзапросе.</li>
+<li>Большой OFFSET неэффективен.</li>
+</ul></article><article id="q15"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">15</span>Встроенные функции SQL: строковые, числовые, функции даты и времени, преобразования типов, условные выражения (CASE, COALESCE, NVL, DECODE).</h1><p><strong>Однострочные функции</strong> дают результат для каждой строки (в отличие от агрегатных) и охватывают все основные типы данных.</p>
+<table>
+<thead>
+<tr>
+<th>Группа</th>
+<th>Функции</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Строковые</strong></td>
+<td>UPPER, LOWER, LENGTH, SUBSTR, TRIM, REPLACE; позиция: INSTR (Oracle), POSITION/strpos (PostgreSQL); регулярные выражения</td>
+</tr>
+<tr>
+<td><strong>Числовые</strong></td>
+<td>ROUND, TRUNC, CEIL, FLOOR, MOD, ABS</td>
+</tr>
+<tr>
+<td><strong>Дата и время</strong></td>
+<td>SYSDATE, SYSTIMESTAMP (Oracle); now(), current_date (PostgreSQL); EXTRACT; TRUNC(d,'MM') / date_trunc('month',d); ADD_MONTHS или интервалы</td>
+</tr>
+<tr>
+<td><strong>Преобразование типов</strong></td>
+<td>CAST, TO_CHAR, TO_DATE, TO_NUMBER; <code>x::int</code> (PostgreSQL)</td>
+</tr>
+</tbody>
+</table>
+<p>Неявное преобразование может вызвать ошибку или помешать индексу; формат даты задают явно. Для реализации ветвления и обработки условий прямо внутри SQL-запроса применяются условные выражения.</p>
+<h4>Условные выражения</h4>
+<pre><code class="language-sql">CASE WHEN salary &gt; 5000 THEN 'высокая' ELSE 'обычная' END
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Выражение</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CASE</strong></td>
+<td>Первая истинная ветвь; без ELSE — NULL</td>
+</tr>
+<tr>
+<td><strong>COALESCE</strong></td>
+<td>Первое не NULL, вычисление прекращается на нём</td>
+</tr>
+<tr>
+<td><strong>NVL</strong></td>
+<td>Замена NULL; вычисляет оба аргумента (Oracle)</td>
+</tr>
+<tr>
+<td><strong>DECODE</strong></td>
+<td>Сравнение со списком значений; два NULL считает равными (Oracle)</td>
+</tr>
+</tbody>
+</table>
+<p>Функция над столбцом в WHERE мешает обычному индексу — нужен функциональный.</p></article><article id="q16"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">16</span>Внутренние соединения таблиц: декартово произведение, INNER JOIN, NATURAL JOIN, JOIN … USING, самосоединение. Соединения по неравенству.</h1><p><strong>Соединение</strong> объединяет строки таблиц по горизонтали. В зависимости от способа сопоставления строк выделяют несколько разновидностей внутренних соединений.</p>
+<table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Суть</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Декартово произведение</strong> (<code>CROSS JOIN</code>)</td>
+<td>Каждая строка с каждой: 100 $\times$ 200 = 20 000</td>
+</tr>
+<tr>
+<td><strong>INNER JOIN</strong></td>
+<td>Только пары, для которых условие <code>ON</code> истинно</td>
+</tr>
+<tr>
+<td><strong>JOIN … USING (col)</strong></td>
+<td>Соединение по одноимённому столбцу, в результате он один</td>
+</tr>
+<tr>
+<td><strong>NATURAL JOIN</strong></td>
+<td>По всем одноимённым столбцам; опасно при изменении схемы</td>
+</tr>
+<tr>
+<td><strong>Самосоединение</strong></td>
+<td>Таблица с самой собой под разными псевдонимами</td>
+</tr>
+<tr>
+<td><strong>Non-equi join</strong></td>
+<td>Условие не равенство: <code>BETWEEN</code>, <code>&lt;</code>, <code>&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>На практике эти виды соединений записываются следующим образом:</p>
+<pre><code class="language-sql">SELECT e.name, d.name FROM emp e JOIN dept d ON d.id = e.dept_id;
+
+SELECT e.name, m.name AS boss            -- самосоединение
+FROM emp e JOIN emp m ON m.id = e.mgr_id;
+
+SELECT e.name, g.grade                   -- по неравенству
+FROM emp e JOIN salgrade g ON e.salary BETWEEN g.losal AND g.hisal;
+</code></pre>
+<p>При связи 1:N строка стороны «один» повторяется, что может завысить суммы: агрегировать нужно до соединения.</p></article><article id="q17"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">17</span>Внешние соединения: LEFT, RIGHT и FULL OUTER JOIN. Условия в ON и WHERE при внешнем соединении, типичные ошибки, синтаксис (+) в Oracle.</h1><p>В отличие от внутренних, внешнее соединение сохраняет строки без пары, дополняя их NULL.</p>
+<table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Сохраняются</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEFT [OUTER] JOIN</code></td>
+<td>Все строки левой таблицы</td>
+</tr>
+<tr>
+<td><code>RIGHT [OUTER] JOIN</code></td>
+<td>Все строки правой</td>
+</tr>
+<tr>
+<td><code>FULL [OUTER] JOIN</code></td>
+<td>Все строки обеих</td>
+</tr>
+</tbody>
+</table>
+<p>При работе с внешними соединениями принципиально важно различать размещение условий в ON и в WHERE.</p>
+<h4>ON и WHERE</h4>
+<p><code>ON</code> определяет, что считать парой; <code>WHERE</code> фильтрует готовый результат.</p>
+<pre><code class="language-sql">-- все отделы
+SELECT d.name, e.name FROM dept d
+LEFT JOIN emp e ON e.dept_id = d.id AND e.salary &gt; 1000;
+-- отделы без подходящих сотрудников пропадут
+SELECT d.name, e.name FROM dept d
+LEFT JOIN emp e ON e.dept_id = d.id
+WHERE e.salary &gt; 1000;
+</code></pre>
+<p>Непонимание этого различия, а также особенностей NULL часто приводит к характерным ошибкам.</p>
+<h4>Типичные ошибки</h4>
+<ul>
+<li>Условие на правую таблицу в <code>WHERE</code> превращает LEFT JOIN во внутренний.</li>
+<li><code>COUNT(*)</code> даёт 1 для пустого отдела; нужно <code>COUNT(e.id)</code>.</li>
+<li>Последующий INNER JOIN по правой таблице отбрасывает строки с NULL.</li>
+<li>Условие на левую таблицу в <code>ON</code> не фильтрует её строки.</li>
+</ul>
+<p>Строки без пары: <code>LEFT JOIN … WHERE e.id IS NULL</code>. В старом коде Oracle вместо стандартного <code>OUTER JOIN</code> до сих пор встречается собственный синтаксис.</p>
+<h4>Синтаксис (+) в Oracle</h4>
+<p><code>(+)</code> ставится у дополняемой стороны: <code>WHERE e.dept_id(+) = d.id</code> — все отделы. Не поддерживает FULL JOIN, требует (+) во всех условиях по таблице; рекомендуется стандартный синтаксис.</p></article><article id="q18"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">18</span>Операции над множествами: UNION, UNION ALL, INTERSECT, EXCEPT (MINUS). Требования к операндам, порядок выполнения, сортировка результата.</h1><p>Если соединения объединяют таблицы по горизонтали, то операции над множествами комбинируют результаты запросов по вертикали.</p>
+<table>
+<thead>
+<tr>
+<th>Операция</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UNION</code></td>
+<td>Строки из любого запроса без дублей</td>
+</tr>
+<tr>
+<td><code>UNION ALL</code></td>
+<td>Все строки с дублями (быстрее)</td>
+</tr>
+<tr>
+<td><code>INTERSECT</code></td>
+<td>Строки, есть в обоих</td>
+</tr>
+<tr>
+<td><code>EXCEPT</code> (<code>MINUS</code> в Oracle; EXCEPT с 21c)</td>
+<td>Есть в первом, нет во втором; порядок операндов важен</td>
+</tr>
+</tbody>
+</table>
+<p>Чтобы такие операции могли быть выполнены, объединяемые запросы должны соответствовать строгим правилам совместимости.</p>
+<h4>Требования к операндам</h4>
+<p>Одинаковое число столбцов, совместимые типы по позициям; имена столбцов — из первого запроса. Два NULL считаются равными.</p>
+<p>При комбинировании нескольких операций в одном запросе важно учитывать их приоритет.</p>
+<h4>Порядок выполнения</h4>
+<p>Стандарт и PostgreSQL: <code>INTERSECT</code> приоритетнее <code>UNION</code> и <code>EXCEPT</code>, равные — слева направо. Oracle традиционно выполняет все по порядку записи. Использовать скобки.</p>
+<p>Отдельные правила действуют и для упорядочивания итоговой выборки.</p>
+<h4>Сортировка</h4>
+<p>Один <code>ORDER BY</code> в конце, для всего результата, по именам первого запроса или номерам столбцов.</p>
+<pre><code class="language-sql">SELECT email FROM students
+UNION
+SELECT email FROM teachers
+ORDER BY email;
+</code></pre></article><article id="q19"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">19</span>Иерархические запросы: CONNECT BY в Oracle и рекурсивные общие табличные выражения (WITH RECURSIVE). Обход дерева, уровни, пути, защита от циклов.</h1><p>Иерархия хранится списком смежности: строка ссылается на родителя (<code>mgr_id</code>). <strong>Корень</strong> — без родителя, <strong>лист</strong> — без потомков. В Oracle для обхода таких деревьев традиционно применяется специальная конструкция <code>CONNECT BY</code>.</p>
+<h4>CONNECT BY (Oracle)</h4>
+<pre><code class="language-sql">SELECT LEVEL, name, SYS_CONNECT_BY_PATH(name, '/') AS path
+FROM emp
+START WITH mgr_id IS NULL
+CONNECT BY NOCYCLE PRIOR id = mgr_id;
+</code></pre>
+<p><code>START WITH</code> — начальные строки; <code>PRIOR</code> — значение родителя; <code>LEVEL</code> — уровень; <code>CONNECT_BY_ROOT</code>, <code>CONNECT_BY_ISLEAF</code>; <code>ORDER SIBLINGS BY</code> — сортировка братьев.</p>
+<p>Стандартным и переносимым способом работы с иерархиями выступают рекурсивные общие табличные выражения.</p>
+<h4>Рекурсивный CTE (WITH RECURSIVE)</h4>
+<p>Якорная часть + <code>UNION ALL</code> + рекурсивная часть; повторяется, пока появляются строки.</p>
+<pre><code class="language-sql">WITH RECURSIVE t AS (
+  SELECT id, name, 1 AS lvl, ARRAY[id] AS path
+  FROM emp WHERE mgr_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, t.lvl + 1, t.path || e.id
+  FROM emp e JOIN t ON e.mgr_id = t.id
+  WHERE e.id &lt;&gt; ALL(t.path)
+)
+SELECT * FROM t ORDER BY path;
+</code></pre>
+<p>В Oracle слово RECURSIVE не пишут и обязателен список столбцов.</p>
+<p>Оба подхода позволяют решать типовые задачи обхода дерева, хотя и разными средствами.</p>
+<h4>Уровни, пути, защита от циклов</h4>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>CONNECT BY</th>
+<th>Рекурсивный CTE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Уровень</td>
+<td><code>LEVEL</code></td>
+<td>счётчик <code>lvl + 1</code></td>
+</tr>
+<tr>
+<td>Путь</td>
+<td><code>SYS_CONNECT_BY_PATH</code></td>
+<td>накопление в массиве или строке</td>
+</tr>
+<tr>
+<td>Циклы</td>
+<td><code>NOCYCLE</code></td>
+<td>проверка пути; <code>CYCLE</code> (PostgreSQL 14+)</td>
+</tr>
+</tbody>
+</table>
+<p>Обход в глубину или ширину в PostgreSQL 14+ задаёт <code>SEARCH</code>.</p></article><article id="q20"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">20</span>Группировка данных: GROUP BY, агрегатные функции, предложение HAVING. Отличие WHERE от HAVING, типичные ошибки группировки.</h1><p><code>GROUP BY</code> разбивает строки на группы, на каждую группу — одна строка результата. Для вычисления итоговых показателей по каждой группе используются агрегатные функции.</p>
+<h4>Агрегатные функции</h4>
+<p>COUNT, SUM, AVG, MIN, MAX, LISTAGG (Oracle), string_agg (PostgreSQL); <code>DISTINCT</code> внутри агрегата учитывает только различные значения.</p>
+<pre><code class="language-sql">SELECT dept_id, COUNT(*), AVG(salary)
+FROM emp
+WHERE status = 'active'
+GROUP BY dept_id
+HAVING AVG(salary) &gt; 2000;
+</code></pre>
+<p>При написании запросов с группировкой важно чётко разграничивать роли предложений WHERE и HAVING.</p>
+<h4>WHERE и HAVING</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>WHERE</th>
+<th>HAVING</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Фильтрует</td>
+<td>строки</td>
+<td>группы</td>
+</tr>
+<tr>
+<td>Когда</td>
+<td>до группировки</td>
+<td>после группировки</td>
+</tr>
+<tr>
+<td>Агрегаты</td>
+<td>нельзя</td>
+<td>можно</td>
+</tr>
+</tbody>
+</table>
+<p>Условия без агрегатов выгоднее писать в WHERE. На практике при группировке часто допускают несколько характерных ошибок.</p>
+<h4>Типичные ошибки</h4>
+<ul>
+<li>Столбец в SELECT не входит в GROUP BY и не под агрегатом (PostgreSQL допускает, если группировка по PK таблицы).</li>
+<li>Агрегат в WHERE.</li>
+<li>Путаница <code>COUNT(*)</code> и <code>COUNT(столбец)</code>.</li>
+<li>Завышение сумм из-за размножения строк после JOIN.</li>
+</ul>
+<p>NULL агрегатами пропускаются, в GROUP BY образуют одну группу. Агрегат без GROUP BY даёт одну строку даже на пустой таблице, с GROUP BY — ни одной.</p></article><article id="q21"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">21</span>Подзапросы: скалярные, однострочные, многострочные и коррелированные. Подзапросы в предложениях SELECT, FROM, WHERE и HAVING.</h1><p><strong>Подзапрос</strong> — SELECT внутри другого оператора. По характеру возвращаемого результата и связи с внешним запросом их делят на несколько видов.</p>
+<h4>Виды</h4>
+<table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Результат и использование</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Скалярный</strong></td>
+<td>Одно значение; можно везде, где выражение</td>
+</tr>
+<tr>
+<td><strong>Однострочный</strong></td>
+<td>Одна строка; обычные операторы сравнения</td>
+</tr>
+<tr>
+<td><strong>Многострочный</strong></td>
+<td>Несколько строк; IN, ANY, ALL, EXISTS</td>
+</tr>
+<tr>
+<td><strong>Коррелированный</strong></td>
+<td>Ссылается на внешний запрос, логически вычисляется для каждой его строки</td>
+</tr>
+</tbody>
+</table>
+<p>Если вместо одного значения вернулось несколько строк — ошибка, если ни одной — NULL. Подзапросы могут размещаться практически в любой части основного запроса.</p>
+<h4>В предложениях</h4>
+<pre><code class="language-sql">-- SELECT
+SELECT d.name, (SELECT COUNT(*) FROM emp e WHERE e.dept_id = d.id) FROM dept d;
+-- FROM (производная таблица, inline view)
+SELECT * FROM (SELECT dept_id, AVG(salary) a FROM emp GROUP BY dept_id) t WHERE a &gt; 2000;
+-- WHERE (коррелированный)
+SELECT * FROM emp e
+WHERE salary &gt; (SELECT AVG(salary) FROM emp x WHERE x.dept_id = e.dept_id);
+-- HAVING
+SELECT dept_id FROM emp GROUP BY dept_id
+HAVING AVG(salary) &gt; (SELECT AVG(salary) FROM emp);
+</code></pre>
+<p>Возможно сравнение нескольких столбцов: <code>(dept_id, salary) IN (SELECT …)</code>. Чтобы подзапрос в FROM ссылался на соседние таблицы, нужен <code>LATERAL</code> (в Oracle также <code>CROSS APPLY</code>).</p></article><article id="q22"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">22</span>Предикаты IN, EXISTS, ANY, ALL с подзапросами. Проблема NOT IN при наличии NULL, полусоединение и антисоединение.</h1><p>Для проверки условий с многострочными подзапросами в SQL предусмотрены специальные предикаты.</p>
+<h4>Предикаты</h4>
+<table>
+<thead>
+<tr>
+<th>Предикат</th>
+<th>Истинен, когда</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IN</code></td>
+<td>Значение равно хотя бы одному из результата</td>
+</tr>
+<tr>
+<td><code>EXISTS</code></td>
+<td>Подзапрос вернул хотя бы одну строку</td>
+</tr>
+<tr>
+<td><code>ANY</code> / <code>SOME</code></td>
+<td>Сравнение верно хотя бы для одного значения</td>
+</tr>
+<tr>
+<td><code>ALL</code></td>
+<td>Сравнение верно для всех значений</td>
+</tr>
+</tbody>
+</table>
+<p><code>= ANY</code> равносильно <code>IN</code>, <code>&lt;&gt; ALL</code> — <code>NOT IN</code>. На пустом наборе ALL — истина, ANY — ложь. При использовании отрицания <code>NOT IN</code> возникает известная ловушка, связанная с трёхзначной логикой.</p>
+<h4>NOT IN и NULL</h4>
+<p><code>id NOT IN (10, NULL)</code> = <code>id &lt;&gt; 10 AND id &lt;&gt; NULL</code> — никогда не TRUE, запрос не вернёт строк.</p>
+<pre><code class="language-sql">SELECT * FROM dept d
+WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.dept_id = d.id);
+</code></pre>
+<p>Решения: <code>NOT EXISTS</code> или <code>IS NOT NULL</code> в подзапросе. На уровне плана выполнения такие предикаты обычно реализуются через специальные виды соединений.</p>
+<h4>Полусоединение и антисоединение</h4>
+<ul>
+<li><strong>Semi join</strong> — строки первой таблицы, имеющие соответствие, без размножения: <code>EXISTS</code>, <code>IN</code>.</li>
+<li><strong>Anti join</strong> — строки без соответствия: <code>NOT EXISTS</code>, <code>LEFT JOIN … IS NULL</code>.</li>
+</ul>
+<p>Оптимизатор прекращает поиск на первом совпадении; EXISTS и IN часто дают одинаковый план.</p></article><article id="q23"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">23</span>Общие табличные выражения (WITH): назначение, многошаговые запросы, материализация CTE, сравнение с подзапросами и представлениями.</h1><p><strong>CTE</strong> — именованный подзапрос в <code>WITH</code>, действующий в пределах одного оператора.</p>
+<h4>Назначение и многошаговые запросы</h4>
+<p>Делает запрос читаемым, позволяет повторно использовать результат, писать рекурсию; в PostgreSQL — включать INSERT/UPDATE/DELETE с RETURNING.</p>
+<pre><code class="language-sql">WITH dept_sum AS (
+  SELECT dept_id, SUM(salary) AS total FROM emp GROUP BY dept_id
+), avg_sum AS (
+  SELECT AVG(total) AS a FROM dept_sum
+)
+SELECT d.* FROM dept_sum d CROSS JOIN avg_sum s
+WHERE d.total &gt; s.a;
+</code></pre>
+<p>На производительность запросов с CTE существенно влияет стратегия их выполнения оптимизатором.</p>
+<h4>Материализация</h4>
+<ul>
+<li><strong>Материализация:</strong> CTE вычисляется отдельно и временно сохраняется; выгодно для дорогих многократно используемых.</li>
+<li><strong>Встраивание (inline):</strong> тело подставляется в запрос, внешние условия применяются раньше.</li>
+<li>PostgreSQL 12+: нерекурсивный CTE без побочных эффектов, использованный один раз, обычно встраивается; управление <code>MATERIALIZED</code> / <code>NOT MATERIALIZED</code>. Oracle решает сам (есть подсказки).</li>
+</ul>
+<p>Чтобы выбрать подходящий инструмент, полезно сравнить CTE с близкими по смыслу конструкциями.</p>
+<h4>Сравнение</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CTE</th>
+<th>Подзапрос</th>
+<th>Представление</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Имя</td>
+<td>есть</td>
+<td>не обязательно</td>
+<td>есть</td>
+</tr>
+<tr>
+<td>Повторное обращение</td>
+<td>да</td>
+<td>нет</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Время жизни</td>
+<td>оператор</td>
+<td>оператор</td>
+<td>объект БД</td>
+</tr>
+<tr>
+<td>Права</td>
+<td>нет отдельных</td>
+<td>нет</td>
+<td>выдаются</td>
+</tr>
+<tr>
+<td>Рекурсия</td>
+<td>да</td>
+<td>нет</td>
+<td>только через CTE внутри</td>
+</tr>
+</tbody>
+</table>
+<p>Если результат нужен нескольким операторам или с индексом — временная таблица.</p></article><article id="q24"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">24</span>Расширенная группировка: ROLLUP, CUBE, GROUPING SETS, функции GROUPING и GROUPING_ID. Построение отчётов с промежуточными итогами.</h1><p>Расширенная группировка позволяет получить детальные строки и итоги одним запросом, без многократного объединения через <code>UNION ALL</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Конструкция</th>
+<th>Наборы группировки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUPING SETS ((a),(b),())</code></td>
+<td>Только перечисленные; <code>()</code> — общий итог</td>
+</tr>
+<tr>
+<td><code>ROLLUP(a, b)</code></td>
+<td>(a,b), (a), () — для иерархий</td>
+</tr>
+<tr>
+<td><code>CUBE(a, b)</code></td>
+<td>(a,b), (a), (b), () — все $2^n$ комбинации</td>
+</tr>
+</tbody>
+</table>
+<p>Поскольку в итоговых строках свёрнутые столбцы заполняются значениями NULL, для их отличия от реальных пустых данных используют специальные функции.</p>
+<h4>GROUPING и GROUPING_ID</h4>
+<ul>
+<li><code>GROUPING(col)</code> = 1, если строка — итог по этому столбцу; отличает итоговый NULL от NULL в данных.</li>
+<li><code>GROUPING_ID(a, b)</code> (Oracle) — битовая маска: 0 — детали, 1 — свёрнут b, 2 — свёрнут a, 3 — общий итог. В PostgreSQL это <code>GROUPING(a, b)</code>.</li>
+</ul>
+<p>Совместное применение этих средств позволяет формировать аккуратные аналитические отчёты.</p>
+<h4>Отчёт с промежуточными итогами</h4>
+<pre><code class="language-sql">SELECT CASE WHEN GROUPING(region) = 1 THEN 'Всего' ELSE region END AS region,
+       CASE WHEN GROUPING(region) = 0 AND GROUPING(product) = 1
+            THEN 'Итого по региону' ELSE product END AS product,
+       SUM(amount)
+FROM sales
+GROUP BY ROLLUP(region, product)
+ORDER BY GROUPING(region), sales.region, GROUPING(product), sales.product;
+</code></pre></article><article id="q25"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">25</span>Оконные функции: синтаксис OVER, PARTITION BY, ORDER BY, рамка окна (ROWS, RANGE, GROUPS). Отличие оконных функций от группировки.</h1><p><strong>Оконная функция</strong> считает значение по набору связанных строк, не объединяя их. Область её вычисления задаётся предложением <code>OVER</code>.</p>
+<h4>Синтаксис OVER</h4>
+<pre><code class="language-sql">функция() OVER (PARTITION BY … ORDER BY … рамка)
+</code></pre>
+<ul>
+<li><code>PARTITION BY</code> — разделы, вычисляемые независимо.</li>
+<li><code>ORDER BY</code> — порядок внутри раздела.</li>
+<li>Рамка — какие строки участвуют для текущей.</li>
+</ul>
+<p>Точные границы подмножества строк внутри раздела определяются режимом рамки окна.</p>
+<h4>Рамка окна</h4>
+<table>
+<thead>
+<tr>
+<th>Режим</th>
+<th>Как считает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ROWS</code></td>
+<td>физические строки</td>
+</tr>
+<tr>
+<td><code>RANGE</code></td>
+<td>по значениям ключа сортировки, равные включаются вместе</td>
+</tr>
+<tr>
+<td><code>GROUPS</code></td>
+<td>группы строк с одинаковым ключом</td>
+</tr>
+</tbody>
+</table>
+<p>Границы: UNBOUNDED PRECEDING, n PRECEDING, CURRENT ROW, n FOLLOWING, UNBOUNDED FOLLOWING. По умолчанию с ORDER BY — <code>RANGE UNBOUNDED PRECEDING … CURRENT ROW</code>, без него — весь раздел.</p>
+<pre><code class="language-sql">SELECT name, salary,
+  AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg,
+  SUM(salary) OVER (ORDER BY hired ROWS UNBOUNDED PRECEDING) AS running
+FROM emp;
+</code></pre>
+<p>Несмотря на внешнее сходство с агрегацией, оконные функции принципиально отличаются от обычной группировки.</p>
+<h4>Отличие от группировки</h4>
+<table>
+<thead>
+<tr>
+<th>GROUP BY</th>
+<th>Оконная функция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Одна строка на группу</td>
+<td>Все строки сохраняются</td>
+</tr>
+<tr>
+<td>Фильтр через HAVING</td>
+<td>Фильтр через подзапрос или CTE</td>
+</tr>
+</tbody>
+</table>
+<p>Оконные функции вычисляются после WHERE, GROUP BY, HAVING и допустимы в SELECT и ORDER BY.</p></article><article id="q26"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">26</span>Ранжирующие и аналитические оконные функции: ROW_NUMBER, RANK, DENSE_RANK, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE. Типовые задачи: top-N в группе, накопительные итоги.</h1><p>Помимо обычных агрегатов, в оконном контексте широко применяются специализированные ранжирующие и аналитические функции.</p>
+<h4>Ранжирующие</h4>
+<table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Действие</th>
+<th>Для 100, 90, 90, 80</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ROW_NUMBER</code></td>
+<td>Номера подряд</td>
+<td>1, 2, 3, 4</td>
+</tr>
+<tr>
+<td><code>RANK</code></td>
+<td>Равные — один ранг, затем пропуск</td>
+<td>1, 2, 2, 4</td>
+</tr>
+<tr>
+<td><code>DENSE_RANK</code></td>
+<td>Равные — один ранг, без пропуска</td>
+<td>1, 2, 2, 3</td>
+</tr>
+<tr>
+<td><code>NTILE(n)</code></td>
+<td>$n$ примерно равных групп</td>
+<td>NTILE(2): 1, 1, 2, 2</td>
+</tr>
+</tbody>
+</table>
+<p>Для обращения к соседним или крайним строкам окна без самосоединений служат аналитические функции.</p>
+<h4>Аналитические</h4>
+<ul>
+<li><code>LAG</code> / <code>LEAD</code> — значение предыдущей / следующей строки (смещение, значение по умолчанию).</li>
+<li><code>FIRST_VALUE</code> / <code>LAST_VALUE</code> — первое / последнее в рамке. Для LAST_VALUE раздела рамку расширяют до UNBOUNDED FOLLOWING.</li>
+</ul>
+<p>На практике эти функции элегантно решают классические аналитические задачи.</p>
+<h4>Типовые задачи</h4>
+<p><strong>Top-N в группе:</strong></p>
+<pre><code class="language-sql">SELECT * FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r
+  FROM emp e) t
+WHERE r &lt;= 3;
+</code></pre>
+<p><strong>Накопительный итог:</strong></p>
+<pre><code class="language-sql">SUM(amount) OVER (PARTITION BY account_id ORDER BY op_date, id)
+</code></pre>
+<p>Прирост: <code>total - LAG(total) OVER (ORDER BY month)</code>. Удаление дублей: ROW_NUMBER и удаление строк с номером &gt; 1.</p></article><article id="q27"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">27</span>Представления: простые и сложные, обновляемые представления, WITH CHECK OPTION, использование представлений для разграничения доступа.</h1><p><strong>Представление</strong> — сохранённый именованный запрос; данных не хранит. В зависимости от сложности лежащего в основе запроса представления делят на два вида.</p>
+<h4>Простые и сложные</h4>
+<ul>
+<li><strong>Простое</strong> — одна таблица, без группировки.</li>
+<li><strong>Сложное</strong> — JOIN, агрегаты, DISTINCT, операции над множествами, оконные функции.</li>
+</ul>
+<p>От того, насколько просто устроено представление, зависит возможность менять через него данные.</p>
+<h4>Обновляемые представления</h4>
+<p>Допускают INSERT, UPDATE, DELETE с изменением базовой таблицы. Обычно простые. Агрегированные не обновляемы — используют триггер <code>INSTEAD OF</code>. В Oracle при JOIN можно менять столбцы key-preserved таблицы (каждая её строка встречается не более раза).</p>
+<p>Чтобы при обновлении через представление данные не нарушали его собственное условие отбора, применяют <code>WITH CHECK OPTION</code>.</p>
+<h4>WITH CHECK OPTION</h4>
+<pre><code class="language-sql">CREATE VIEW it_emp AS
+SELECT id, name, dept_id FROM emp WHERE dept_id = 10
+WITH CHECK OPTION;
+</code></pre>
+<p>Запрещает вставить или изменить строку так, что она выйдет из условия представления. PostgreSQL: <code>LOCAL</code> / <code>CASCADED</code>. Oracle: есть <code>WITH READ ONLY</code>.</p>
+<p>Помимо упрощения запросов, представления часто выступают инструментом безопасности.</p>
+<h4>Разграничение доступа</h4>
+<p>Права выдают на представление, а не на таблицу: скрываются столбцы и строки. В PostgreSQL доступ проверяется по правам владельца; <code>security_invoker</code> — по правам вызывающего, <code>security_barrier</code> защищает от утечки строк через функции.</p></article><article id="q28"><p class="sec">Раздел 2. Язык SQL</p><h1><span class="num">28</span>Материализованные представления: назначение, способы и режимы обновления, переписывание запросов (query rewrite), реализация в Oracle и PostgreSQL.</h1><p><strong>Материализованное представление</strong> хранит запрос и его результат на диске.</p>
+<p><strong>Назначение:</strong> хранилища данных, отчёты, локальные копии удалённых данных. Плата — место, обновление, отставание данных. Наиболее развитый механизм их поддержания в актуальном состоянии реализован в Oracle.</p>
+<h4>Способы и режимы обновления (Oracle)</h4>
+<table>
+<thead>
+<tr>
+<th>Способ</th>
+<th>Суть</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COMPLETE</td>
+<td>Запрос выполняется заново</td>
+</tr>
+<tr>
+<td>FAST</td>
+<td>Только изменения; обычно нужны materialized view log</td>
+</tr>
+<tr>
+<td>FORCE</td>
+<td>FAST, если возможно, иначе COMPLETE</td>
+</tr>
+</tbody>
+</table>
+<p>Моменты: <code>ON DEMAND</code>, <code>ON COMMIT</code>, <code>ON STATEMENT</code>. Заполнение: <code>BUILD IMMEDIATE</code> / <code>BUILD DEFERRED</code>. Ещё одной сильной возможностью Oracle является автоматическое переписывание запросов.</p>
+<h4>Query rewrite</h4>
+<p>Оптимизатор сам заменяет обращение к базовым таблицам чтением материализованного представления, если результат тот же и дешевле. В Oracle — <code>ENABLE QUERY REWRITE</code>.</p>
+<p>В PostgreSQL функциональность материализованных представлений скромнее, но удобна для периодических отчётов.</p>
+<h4>PostgreSQL</h4>
+<pre><code class="language-sql">CREATE MATERIALIZED VIEW mv AS
+SELECT prod_id, SUM(amount) AS total FROM sales GROUP BY prod_id;
+CREATE UNIQUE INDEX ON mv (prod_id);
+REFRESH MATERIALIZED VIEW CONCURRENTLY mv;
+</code></pre>
+<p>Только полное обновление; расписание — внешнее (cron, pg_cron). <code>CONCURRENTLY</code> не блокирует чтение, требует уникальный индекс. Query rewrite нет.</p></article><article id="q29"><p class="sec">Раздел 3. Индексы и NoSQL</p><h1><span class="num">29</span>Индексы: назначение, принцип работы, стоимость поддержки индексов при модификации данных. Когда индекс помогает, а когда мешает.</h1><p>Чтобы избежать медленного перебора всей таблицы при поиске нужных строк, в СУБД применяются индексы.</p>
+<h4>Назначение и принцип работы</h4>
+<p><strong>Индекс</strong> — вспомогательная структура по столбцам для быстрого поиска (как предметный указатель). Хранит ключи в организованном виде и адреса строк (<strong>ROWID</strong> / <strong>ctid</strong>): найти ключ, затем прочитать строку. Без индекса — полное сканирование.</p>
+<p>Ускоряет фильтрацию и соединения, может заменить сортировку, обеспечивает PK и UNIQUE. Однако ускорение чтения всегда имеет обратную сторону — накладные расходы на запись.</p>
+<h4>Стоимость поддержки</h4>
+<ul>
+<li>Место на диске и в кэше.</li>
+<li>INSERT добавляет запись в каждый индекс; изменение ключа — удаление и вставка.</li>
+<li>Расщепления страниц, дополнительные записи журнала.</li>
+<li>PostgreSQL: новая версия строки требует новых записей, кроме <strong>HOT-обновления</strong> (индексируемые столбцы не менялись, место на странице есть).</li>
+</ul>
+<p>Поэтому индексы нужно создавать осознанно, оценивая профиль нагрузки.</p>
+<h4>Когда помогает и мешает</h4>
+<table>
+<thead>
+<tr>
+<th>Помогает</th>
+<th>Мешает или бесполезен</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Отбирается малая доля строк</td>
+<td>Отбирается большая часть таблицы</td>
+</tr>
+<tr>
+<td>Соединения по FK</td>
+<td>Очень маленькая таблица</td>
+</tr>
+<tr>
+<td>Все нужные столбцы в индексе</td>
+<td>Много избыточных индексов при частой записи</td>
+</tr>
+</tbody>
+</table></article><article id="q30"><p class="sec">Раздел 3. Индексы и NoSQL</p><h1><span class="num">30</span>B-tree индексы: структура, поиск по равенству и диапазону, уникальные и составные индексы, значение порядка столбцов, покрывающие индексы.</h1><p>Основным и самым универсальным типом индексов в реляционных СУБД является B-tree (сбалансированное дерево).</p>
+<h4>Структура</h4>
+<p>Сбалансированное дерево: корень $\to$ ветвевые блоки $\to$ листья с ключами и адресами строк. Все листья на одной глубине и связаны между собой; высота обычно 3–4. Благодаря такой организации быстро выполняются два базовых сценария поиска.</p>
+<h4>Поиск</h4>
+<ul>
+<li><strong>Равенство:</strong> спуск от корня к листу.</li>
+<li><strong>Диапазон:</strong> найти левую границу, идти по листьям до правой.</li>
+</ul>
+<p>Помимо обычных, на основе B-tree строят уникальные и составные индексы.</p>
+<h4>Уникальные и составные индексы</h4>
+<ul>
+<li><strong>Уникальный</strong> не допускает одинаковых ключей (NULL по умолчанию не считаются равными).</li>
+<li><strong>Составной</strong> упорядочен по первому столбцу, затем по второму и т. д.</li>
+</ul>
+<p>Для составных индексов критически важно, в какой последовательности перечислены столбцы.</p>
+<h4>Порядок столбцов</h4>
+<p>Индекс <code>(a, b, c)</code> эффективен для <code>a</code>; <code>a, b</code>; <code>a, b, c</code> (<strong>левый префикс</strong>). Условие только по <code>b</code> — плохо (кроме skip scan в Oracle и PostgreSQL 18). Сначала столбцы с равенством, затем диапазон или сортировка.</p>
+<p>Дополнительный прирост скорости дают покрывающие индексы, позволяющие вообще не обращаться к таблице.</p>
+<h4>Покрывающие индексы</h4>
+<p>Содержат все нужные запросу столбцы — таблица не читается. PostgreSQL: <code>INCLUDE</code>; видимость строк проверяется по visibility map.</p>
+<p>Oracle не хранит в B-tree строки, где все ключевые столбцы NULL; PostgreSQL хранит.</p></article><article id="q31"><p class="sec">Раздел 3. Индексы и NoSQL</p><h1><span class="num">31</span>Специализированные индексы: bitmap (Oracle), hash, GiST, SP-GiST, GIN, BRIN (PostgreSQL). Функциональные и частичные индексы.</h1><p>Для нестандартных типов данных и специфических запросов одного B-tree недостаточно, поэтому СУБД предлагают специализированные структуры.</p>
+<h4>Типы индексов</h4>
+<table>
+<thead>
+<tr>
+<th>Индекс</th>
+<th>СУБД</th>
+<th>Принцип</th>
+<th>Применение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bitmap</strong></td>
+<td>Oracle</td>
+<td>Битовая карта на каждое значение</td>
+<td>Мало различных значений, аналитика; плох при частой записи</td>
+</tr>
+<tr>
+<td><strong>Hash</strong></td>
+<td>PostgreSQL</td>
+<td>Хеш ключа</td>
+<td>Только равенство</td>
+</tr>
+<tr>
+<td><strong>GiST</strong></td>
+<td>PostgreSQL</td>
+<td>Обобщённое сбалансированное дерево</td>
+<td>Геометрия, диапазоны, поиск ближайших, EXCLUDE</td>
+</tr>
+<tr>
+<td><strong>SP-GiST</strong></td>
+<td>PostgreSQL</td>
+<td>Разбиение пространства (квадродеревья, префиксные)</td>
+<td>Точки, IP, телефоны</td>
+</tr>
+<tr>
+<td><strong>GIN</strong></td>
+<td>PostgreSQL</td>
+<td>Инвертированный: элемент $\to$ строки</td>
+<td>Массивы, jsonb, полнотекстовый поиск; дорогое обновление</td>
+</tr>
+<tr>
+<td><strong>BRIN</strong></td>
+<td>PostgreSQL</td>
+<td>min/max по группе блоков</td>
+<td>Большие таблицы с порядком на диске (время в логах); очень мал</td>
+</tr>
+</tbody>
+</table>
+<p>Кроме выбора структуры, эффективность индексирования можно повысить за счёт индексации выражений или только части строк.</p>
+<h4>Функциональные индексы</h4>
+<p>Строятся по выражению, используются при том же выражении в запросе; функция детерминированная.</p>
+<pre><code class="language-sql">CREATE INDEX ON users (lower(email));
+</code></pre>
+<p>Если запросы регулярно обращаются лишь к небольшому подмножеству строк, оптимальным решением становятся частичные индексы.</p>
+<h4>Частичные индексы</h4>
+<p>Только строки по условию — меньше и дешевле.</p>
+<pre><code class="language-sql">CREATE INDEX ON orders (created_at) WHERE status = 'new';
+</code></pre>
+<p>В Oracle — функциональный индекс с <code>CASE</code>, дающим NULL для лишних строк.</p></article><article id="q32"><p class="sec">Раздел 3. Индексы и NoSQL</p><h1><span class="num">32</span>NoSQL: причины появления, классы NoSQL-СУБД, теорема CAP, согласованность в конечном счёте. Сравнение с реляционными СУБД.</h1><p><strong>NoSQL</strong> («Not only SQL») — СУБД с нереляционными моделями, возникшие как ответ на ограничения классических РСУБД в новых условиях.</p>
+<h4>Причины появления</h4>
+<p>Большие объёмы и нагрузки веб-сервисов, горизонтальное масштабирование, гибкая структура данных, доступность при отказах.</p>
+<p>В зависимости от модели хранения выделяют четыре основных класса NoSQL-систем.</p>
+<h4>Классы</h4>
+<table>
+<thead>
+<tr>
+<th>Класс</th>
+<th>Примеры</th>
+<th>Применение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ключ — значение</td>
+<td>Redis, DynamoDB</td>
+<td>Кэш, сессии</td>
+</tr>
+<tr>
+<td>Документные</td>
+<td>MongoDB</td>
+<td>JSON-подобные документы</td>
+</tr>
+<tr>
+<td>Семейства столбцов</td>
+<td>Cassandra, HBase</td>
+<td>Большой поток записи</td>
+</tr>
+<tr>
+<td>Графовые</td>
+<td>Neo4j</td>
+<td>Связи между объектами</td>
+</tr>
+</tbody>
+</table>
+<p>Поведение распределённых NoSQL-систем при сетевых сбоях описывается теоремой CAP.</p>
+<h4>Теорема CAP</h4>
+<p><strong>C</strong> — согласованность (чтение видит последнюю запись), <strong>A</strong> — доступность (рабочий узел отвечает), <strong>P</strong> — устойчивость к разделению сети. При разделении нельзя сохранить и C, и A: <strong>CP</strong> отклоняет часть запросов, <strong>AP</strong> отвечает, возможно, устаревшими данными.</p>
+<p>Многие системы выбирают доступность, заменяя строгую согласованность более мягкой моделью.</p>
+<h4>Согласованность в конечном счёте</h4>
+<p>Если изменения прекратятся, все копии со временем совпадут (подход <strong>BASE</strong>).</p>
+<p>Итоговые различия между реляционным и нереляционным подходами удобно свести в таблицу.</p>
+<h4>Сравнение</h4>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>Реляционные</th>
+<th>NoSQL (типично)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Схема</td>
+<td>строгая</td>
+<td>гибкая</td>
+</tr>
+<tr>
+<td>Данные</td>
+<td>нормализованы</td>
+<td>денормализованы</td>
+</tr>
+<tr>
+<td>Транзакции</td>
+<td>ACID</td>
+<td>часто ограниченные, BASE</td>
+</tr>
+<tr>
+<td>Запросы</td>
+<td>SQL, JOIN</td>
+<td>свои API</td>
+</tr>
+<tr>
+<td>Масштабирование</td>
+<td>прежде всего вертикальное</td>
+<td>горизонтальное</td>
+</tr>
+</tbody>
+</table></article><article id="q33"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">33</span>Этапы обработки SQL-запроса: синтаксический и семантический разбор, оптимизация, выполнение. Жёсткий и мягкий разбор, кэширование планов, связываемые переменные.</h1><p>Прежде чем вернуть результат пользователю, каждый SQL-запрос проходит через конвейер обработки внутри СУБД.</p>
+<h4>Этапы</h4>
+<ol>
+<li><strong>Синтаксический разбор</strong> — проверка грамматики, дерево разбора.</li>
+<li><strong>Семантический разбор</strong> — существование объектов, типы, права (по словарю данных).</li>
+<li><strong>Преобразование</strong> — раскрытие представлений, переписывание подзапросов.</li>
+<li><strong>Оптимизация</strong> — выбор плана.</li>
+<li><strong>Выполнение</strong> — исполнение плана, выдача строк порциями (fetch).</li>
+</ol>
+<p>Этап разбора и оптимизации требует заметных ресурсов CPU, поэтому в Oracle различают жёсткий и мягкий разбор.</p>
+<h4>Жёсткий и мягкий разбор (Oracle)</h4>
+<ul>
+<li><strong>Hard parse</strong> — плана в кэше нет, выполняется оптимизация; дорого.</li>
+<li><strong>Soft parse</strong> — курсор найден в library cache, план переиспользуется.</li>
+</ul>
+<p>Главным способом сократить число жёстких разборов является использование связываемых переменных.</p>
+<h4>Связываемые переменные</h4>
+<p><code>WHERE id = :id</code> — один текст запроса вместо множества с литералами: меньше hard parse, защита от SQL-инъекций. Минус: при неравномерных данных один план подходит не всем значениям.</p>
+<p>Механизмы хранения и переиспользования готовых планов в Oracle и PostgreSQL имеют свои особенности.</p>
+<h4>Кэширование планов</h4>
+<ul>
+<li><strong>Oracle:</strong> общий shared pool; bind peeking и adaptive cursor sharing.</li>
+<li><strong>PostgreSQL:</strong> в пределах сессии (prepared statements, PL/pgSQL); выбор между custom и generic планом.</li>
+</ul></article><article id="q34"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">34</span>Оптимизатор на основе стоимости: статистика объектов, селективность, кардинальность, гистограммы. Сбор статистики в Oracle (DBMS_STATS) и PostgreSQL (ANALYZE).</h1><p><strong>CBO</strong> оценивает стоимость возможных планов (условные затраты на ввод-вывод и процессор) и выбирает минимальный. Для этих расчётов ему необходима актуальная статистика.</p>
+<h4>Статистика объектов</h4>
+<p>Число строк и блоков, число различных значений, доля NULL, границы значений, clustering factor / correlation.</p>
+<p>На основе статистики оптимизатор вычисляет две ключевые метрики — селективность и кардинальность.</p>
+<h4>Селективность и кардинальность</h4>
+<ul>
+<li><strong>Селективность</strong> — доля строк, удовлетворяющих условию (0…1).</li>
+<li><strong>Кардинальность</strong> — ожидаемое число строк = всего $\times$ селективность.</li>
+</ul>
+<p>Пример: 100 000 строк, 50 равновероятных городов $\to$ 0,02 и 2000. Когда значения распределены неравномерно, простых средних оценок недостаточно, и на помощь приходят гистограммы.</p>
+<h4>Гистограммы</h4>
+<p>Описывают неравномерное распределение. Oracle: frequency, top-frequency, height-balanced, hybrid. PostgreSQL: список частых значений и границы равнонаполненных интервалов. Для связанных столбцов — расширенная статистика.</p>
+<p>Поддерживать статистику в актуальном состоянии можно как вручную, так и автоматически.</p>
+<h4>Сбор статистики</h4>
+<pre><code class="language-sql">EXEC DBMS_STATS.GATHER_TABLE_STATS('HR','EMP', cascade =&gt; TRUE);  -- Oracle
+ANALYZE emp;                                                      -- PostgreSQL
+</code></pre>
+<p>Автоматически: задание в окне обслуживания (Oracle), autovacuum (PostgreSQL). <code>cascade</code> — вместе с индексами. Устаревшая статистика приводит к плохим планам.</p></article><article id="q35"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">35</span>План выполнения запроса: способы получения (EXPLAIN PLAN, DBMS_XPLAN, EXPLAIN ANALYZE), порядок чтения плана, оценочные и фактические показатели.</h1><p><strong>План</strong> — дерево операций: доступ к таблицам, порядок и методы соединения, сортировки, агрегаты. Получить его можно в оценочном или фактическом виде.</p>
+<h4>Способы получения</h4>
+<table>
+<thead>
+<tr>
+<th>СУБД</th>
+<th>Оценочный</th>
+<th>Фактический</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle</td>
+<td><code>EXPLAIN PLAN FOR</code> + <code>DBMS_XPLAN.DISPLAY</code></td>
+<td><code>DBMS_XPLAN.DISPLAY_CURSOR</code> с подсказкой <code>gather_plan_statistics</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>EXPLAIN</code></td>
+<td><code>EXPLAIN (ANALYZE, BUFFERS)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>EXPLAIN ANALYZE</code> выполняет запрос: изменяющие операторы — внутри транзакции с ROLLBACK. Чтобы верно интерпретировать вывод, нужно соблюдать порядок чтения дерева операций.</p>
+<h4>Порядок чтения</h4>
+<p>Отступ — вложенность; начинают с самых глубоких узлов, на одном уровне сверху вниз, и поднимаются к корню. Многие операции передают строки конвейером.</p>
+<p>При разборе плана сопоставляют прогнозы оптимизатора с реальными затратами.</p>
+<h4>Показатели</h4>
+<ul>
+<li><strong>Оценочные:</strong> cost, rows, width.</li>
+<li><strong>Фактические:</strong> строки, время, loops, блоки. В PostgreSQL время и строки даны на один loop.</li>
+</ul>
+<p><strong>Анализ:</strong> сравнить оценку и факт, искать ненужные полные сканирования, сортировки на диске, большие loops.</p></article><article id="q36"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">36</span>Методы доступа к данным: полное сканирование таблицы, индексные сканирования (unique, range, full, fast full, index only), bitmap-сканирование.</h1><p>На нижнем уровне плана выполнения оптимизатор выбирает способ чтения данных из таблиц и индексов.</p>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Суть</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full table scan</strong> (Seq Scan)</td>
+<td>Все блоки таблицы подряд</td>
+<td>Большая доля строк, малая таблица</td>
+</tr>
+<tr>
+<td><strong>Index unique scan</strong></td>
+<td>Не более одной строки</td>
+<td>Равенство по уникальному ключу</td>
+</tr>
+<tr>
+<td><strong>Index range scan</strong></td>
+<td>Диапазон листьев по порядку</td>
+<td>Неравенства, неуникальный ключ</td>
+</tr>
+<tr>
+<td><strong>Index full scan</strong></td>
+<td>Весь индекс в порядке ключей</td>
+<td>Избежать сортировки</td>
+</tr>
+<tr>
+<td><strong>Index fast full scan</strong></td>
+<td>Все блоки индекса крупными порциями, без порядка</td>
+<td>Все нужные столбцы в индексе</td>
+</tr>
+<tr>
+<td><strong>Index only scan</strong> (PostgreSQL)</td>
+<td>Данные из индекса; таблица — только для проверки видимости</td>
+<td>Покрывающий индекс</td>
+</tr>
+<tr>
+<td><strong>Bitmap scan</strong> (PostgreSQL)</td>
+<td>Карта строк/страниц в памяти, затем каждая страница читается один раз</td>
+<td>Средняя селективность, объединение индексов AND/OR</td>
+</tr>
+</tbody>
+</table>
+<p>Bitmap scan в PostgreSQL — не то же, что хранимый bitmap-индекс Oracle. Эффективность range scan зависит от <strong>clustering factor</strong> / <strong>correlation</strong>: при разбросанных строках выгоднее полное сканирование.</p></article><article id="q37"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">37</span>Методы соединения таблиц: Nested Loops, Hash Join, Merge Join. Условия выбора метода оптимизатором, порядок соединения.</h1><p>Для объединения данных из нескольких таблиц СУБД использует три базовых алгоритма соединения.</p>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Принцип</th>
+<th>Выгоден</th>
+<th>Условия</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nested Loops</strong></td>
+<td>Для каждой строки внешнего набора поиск во внутреннем</td>
+<td>Малый внешний набор, индекс на внутренней таблице; быстрые первые строки</td>
+<td>Любые</td>
+</tr>
+<tr>
+<td><strong>Hash Join</strong></td>
+<td>Хеш-таблица по меньшему набору (build), проход по большему (probe)</td>
+<td>Большие неотсортированные наборы</td>
+<td>Только равенство; память PGA / work_mem, иначе диск</td>
+</tr>
+<tr>
+<td><strong>Merge Join</strong></td>
+<td>Слияние двух отсортированных наборов</td>
+<td>Данные уже упорядочены или сортировка нужна</td>
+<td>Упорядочиваемые ключи</td>
+</tr>
+</tbody>
+</table>
+<p>Оптимизатор подбирает конкретный алгоритм исходя из характеристик данных и ресурсов.</p>
+<h4>Выбор метода</h4>
+<p>Оценки кардинальности, индексы, память, тип условия.</p>
+<p>Если в запросе участвует более двух таблиц, не меньшее значение имеет и последовательность их соединения.</p>
+<h4>Порядок соединения</h4>
+<p>Соединяются всегда два набора; выгодно раньше применять сильные фильтры, чтобы промежуточные результаты были меньше. Оптимизатор отсекает плохие варианты; PostgreSQL при большом числе таблиц использует GEQO (генетический алгоритм).</p></article><article id="q38"><p class="sec">Раздел 4. Выполнение и оптимизация запросов</p><h1><span class="num">38</span>Приёмы оптимизации запросов: переписывание запросов, условия, допускающие использование индекса, подсказки оптимизатору, мониторинг производительности.</h1><p>Подход: измерить $\to$ найти тяжёлый запрос $\to$ получить фактический план $\to$ изменить $\to$ измерить снова. Чаще всего наибольший эффект даёт грамотное переписывание самого SQL.</p>
+<h4>Переписывание запросов</h4>
+<ul>
+<li>Выбирать только нужные столбцы.</li>
+<li><code>EXISTS</code> вместо JOIN + DISTINCT.</li>
+<li><code>UNION ALL</code>, если дубли не мешают.</li>
+<li>Операции над множествами вместо построчной обработки.</li>
+<li>Постраничный вывод по последнему ключу вместо большого OFFSET.</li>
+</ul>
+<p>Особое внимание стоит уделять форме предикатов, чтобы они не блокировали использование индексов.</p>
+<h4>Условия, допускающие индекс (sargable)</h4>
+<table>
+<thead>
+<tr>
+<th>Плохо</th>
+<th>Хорошо</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRUNC(d) = DATE '2026-01-01'</code></td>
+<td><code>d &gt;= DATE '2026-01-01' AND d &lt; DATE '2026-01-02'</code></td>
+</tr>
+<tr>
+<td><code>salary * 12 &gt; 100000</code></td>
+<td><code>salary &gt; 100000 / 12</code></td>
+</tr>
+<tr>
+<td><code>LIKE '%abc'</code></td>
+<td><code>LIKE 'abc%'</code> (другая семантика) или специальный индекс</td>
+</tr>
+</tbody>
+</table>
+<p>Избегать неявного преобразования типов. Если же оптимизатор всё равно выбирает неудачный план, можно повлиять на него напрямую через подсказки.</p>
+<h4>Подсказки</h4>
+<p>Oracle: <code>/*+ INDEX(e emp_idx) */</code>, <code>/*+ USE_HASH(d) */</code>. PostgreSQL — только расширение pg_hint_plan. Крайняя мера.</p>
+<p>Выявлять проблемные запросы в промышленной эксплуатации помогают встроенные средства мониторинга.</p>
+<h4>Мониторинг</h4>
+<ul>
+<li><strong>Oracle:</strong> V$SQL, AWR, ASH, ADDM (лицензия), SQL Monitor.</li>
+<li><strong>PostgreSQL:</strong> pg_stat_statements, pg_stat_activity, журнал медленных запросов, auto_explain.</li>
+</ul></article><article id="q39"><p class="sec">Раздел 5. Транзакции и конкурентный доступ</p><h1><span class="num">39</span>Транзакции: свойства ACID, управление транзакциями (COMMIT, ROLLBACK, SAVEPOINT), автономные транзакции, особенности DDL в транзакциях.</h1><p><strong>Транзакция</strong> — последовательность операций как одно логическое действие (перевод денег). Надёжность транзакций гарантируется четырьмя свойствами ACID.</p>
+<h4>ACID</h4>
+<table>
+<thead>
+<tr>
+<th>Свойство</th>
+<th>Смысл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atomicity</strong></td>
+<td>Всё или ничего</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>Из одного корректного состояния в другое</td>
+</tr>
+<tr>
+<td><strong>Isolation</strong></td>
+<td>Параллельные транзакции не мешают друг другу (по уровню изоляции)</td>
+</tr>
+<tr>
+<td><strong>Durability</strong></td>
+<td>Зафиксированное переживает сбой (журнал)</td>
+</tr>
+</tbody>
+</table>
+<p>Завершением и частичным откатом транзакций управляют операторы TCL.</p>
+<h4>Управление</h4>
+<pre><code class="language-sql">UPDATE acc SET bal = bal - 100 WHERE id = 1;
+SAVEPOINT s1;
+UPDATE acc SET bal = bal + 100 WHERE id = 2;
+ROLLBACK TO s1;  -- отменено только второе изменение
+COMMIT;
+</code></pre>
+<p>Oracle начинает транзакцию с первого изменяющего оператора; PostgreSQL по умолчанию в autocommit, блок открывают <code>BEGIN</code>; после ошибки требуется откат. Иногда внутри основной транзакции нужно выполнить действие, результат которого не зависит от её исхода.</p>
+<h4>Автономные транзакции</h4>
+<p>Независимо фиксируются или откатываются. Oracle: <code>PRAGMA AUTONOMOUS_TRANSACTION</code> (логирование ошибок). PostgreSQL: встроенных нет, имитация через dblink.</p>
+<p>Отдельно стоит учитывать, как ведут себя команды DDL внутри открытой транзакции.</p>
+<h4>DDL в транзакциях</h4>
+<p>Oracle — неявный COMMIT до и после DDL. PostgreSQL — большинство DDL можно откатить; исключения: CREATE DATABASE, CREATE INDEX CONCURRENTLY.</p></article><article id="q40"><p class="sec">Раздел 5. Транзакции и конкурентный доступ</p><h1><span class="num">40</span>Аномалии конкурентного доступа (потерянное обновление, грязное, неповторяющееся и фантомное чтение, аномалия сериализации). Уровни изоляции и их реализация в Oracle и PostgreSQL.</h1><p>При одновременной работе множества пользователей без должной изоляции возникают аномалии чтения и записи.</p>
+<h4>Аномалии</h4>
+<table>
+<thead>
+<tr>
+<th>Аномалия</th>
+<th>Суть</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Потерянное обновление</strong></td>
+<td>Вторая запись затирает первую</td>
+</tr>
+<tr>
+<td><strong>Грязное чтение</strong></td>
+<td>Чтение незафиксированных изменений</td>
+</tr>
+<tr>
+<td><strong>Неповторяющееся чтение</strong></td>
+<td>Та же строка читается с другим значением</td>
+</tr>
+<tr>
+<td><strong>Фантомное чтение</strong></td>
+<td>Повторный запрос даёт другой набор строк</td>
+</tr>
+<tr>
+<td><strong>Аномалия сериализации</strong></td>
+<td>Результат не соответствует ни одному последовательному порядку (write skew: два врача одновременно снимаются с дежурства)</td>
+</tr>
+</tbody>
+</table>
+<p>Стандарт SQL определяет четыре уровня изоляции, различающихся тем, какие из этих аномалий допускаются.</p>
+<h4>Уровни изоляции (стандарт)</h4>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th style="text-align: center;">Грязное</th>
+<th style="text-align: center;">Неповторяющееся</th>
+<th style="text-align: center;">Фантомы</th>
+<th style="text-align: center;">Аномалия сериализации</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read Uncommitted</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+</tr>
+<tr>
+<td>Read Committed</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+</tr>
+<tr>
+<td>Repeatable Read</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">возможно</td>
+<td style="text-align: center;">возможно</td>
+</tr>
+<tr>
+<td>Serializable</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">нет</td>
+<td style="text-align: center;">нет</td>
+</tr>
+</tbody>
+</table>
+<p>На практике конкретные СУБД реализуют эти уровни со своими особенностями.</p>
+<h4>Oracle</h4>
+<p>По умолчанию <strong>Read Committed</strong> (снимок на оператор). <strong>Serializable</strong> и <strong>Read Only</strong> — снимок на транзакцию; Serializable фактически snapshot isolation, write skew возможен; конфликт — ORA-08177.</p>
+<p>В PostgreSQL изоляция реализована строже, вплоть до настоящей сериализуемости.</p>
+<h4>PostgreSQL</h4>
+<p>По умолчанию <strong>Read Committed</strong>. Read Uncommitted работает как Read Committed. <strong>Repeatable Read</strong> — один снимок, фантомов нет. <strong>Serializable</strong> — SSI, при конфликте ошибка и повтор транзакции.</p>
+<p>Против потерянного обновления: <code>SET bal = bal - 50</code>, <code>SELECT … FOR UPDATE</code>, номер версии строки.</p></article><article id="q41"><p class="sec">Раздел 5. Транзакции и конкурентный доступ</p><h1><span class="num">41</span>Многоверсионное управление конкурентным доступом (MVCC): реализация в Oracle (undo, согласованное чтение) и PostgreSQL (версии строк, VACUUM).</h1><p><strong>MVCC</strong> хранит несколько версий данных: читатели видят свой снимок и не блокируют писателей, писатели — читателей. Писатели одной строки ждут друг друга. Oracle и PostgreSQL реализуют этот механизм по-разному.</p>
+<h4>Oracle: undo и согласованное чтение</h4>
+<ul>
+<li>Строка меняется на месте, старые значения — в <strong>undo</strong>; изменения нумеруются <strong>SCN</strong>.</li>
+<li>Запрос при необходимости восстанавливает по undo прежний вид блока (<strong>согласованное чтение</strong>).</li>
+<li>Undo служит и для отката.</li>
+<li><strong>ORA-01555 «snapshot too old»</strong> — нужная версия перезаписана; увеличивают undo и срок хранения.</li>
+</ul>
+<p>В PostgreSQL отдельная область undo отсутствует, а старые версии хранятся прямо в таблицах.</p>
+<h4>PostgreSQL: версии строк и VACUUM</h4>
+<ul>
+<li>UPDATE создаёт новую версию в таблице; <strong>xmin</strong> — создавшая транзакция, <strong>xmax</strong> — удалившая.</li>
+<li>Видимость определяется по снимку и статусам транзакций; откат быстрый.</li>
+<li><strong>VACUUM</strong> удаляет мёртвые версии, обновляет FSM и карту видимости, замораживает старые версии (защита от переполнения XID). Обычно — <strong>autovacuum</strong>.</li>
+<li><strong>VACUUM FULL</strong> переписывает таблицу, возвращает место ОС, блокирует доступ.</li>
+</ul>
+<p>Долгие транзакции мешают очистке и вызывают раздувание (<strong>bloat</strong>).</p></article><article id="q42"><p class="sec">Раздел 5. Транзакции и конкурентный доступ</p><h1><span class="num">42</span>Блокировки: строчные и табличные блокировки, режимы блокировок, SELECT … FOR UPDATE, NOWAIT и SKIP LOCKED, взаимоблокировки и их обнаружение.</h1><p>MVCC освобождает читателей от ожидания, но изменения требуют блокировок. Они держатся до конца транзакции и действуют на уровне строк и таблиц.</p>
+<h4>Строчные блокировки</h4>
+<p>Ставятся при UPDATE, DELETE, SELECT FOR UPDATE. Признак хранится в блоке (Oracle) или версии строки (PostgreSQL), эскалации нет.</p>
+<table>
+<thead>
+<tr>
+<th>Режим PostgreSQL</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FOR UPDATE</td>
+<td>Самый сильный: изменение и удаление</td>
+</tr>
+<tr>
+<td>FOR NO KEY UPDATE</td>
+<td>Изменение неключевых столбцов</td>
+</tr>
+<tr>
+<td>FOR SHARE</td>
+<td>Запрет изменения, совместим с другими SHARE</td>
+</tr>
+<tr>
+<td>FOR KEY SHARE</td>
+<td>Защита только ключа</td>
+</tr>
+</tbody>
+</table>
+<p>Наряду со строчными, СУБД автоматически накладывает табличные блокировки для защиты структуры объектов.</p>
+<h4>Табличные блокировки и режимы</h4>
+<table>
+<thead>
+<tr>
+<th>Oracle</th>
+<th>PostgreSQL (пример операции)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RS (row share)</td>
+<td>ACCESS SHARE (SELECT), ROW SHARE (FOR UPDATE)</td>
+</tr>
+<tr>
+<td>RX (row exclusive)</td>
+<td>ROW EXCLUSIVE (DML)</td>
+</tr>
+<tr>
+<td>S (share)</td>
+<td>SHARE UPDATE EXCLUSIVE (VACUUM), SHARE (CREATE INDEX)</td>
+</tr>
+<tr>
+<td>SRX</td>
+<td>SHARE ROW EXCLUSIVE (CREATE TRIGGER)</td>
+</tr>
+<tr>
+<td>X (exclusive)</td>
+<td>EXCLUSIVE, ACCESS EXCLUSIVE (DROP, TRUNCATE)</td>
+</tr>
+</tbody>
+</table>
+<p>Строки таблицы выше не означают точного соответствия режимов двух СУБД. ACCESS EXCLUSIVE несовместим даже с чтением. Для явного захвата строк перед изменением используют <code>SELECT … FOR UPDATE</code>.</p>
+<h4>SELECT … FOR UPDATE, NOWAIT, SKIP LOCKED</h4>
+<table>
+<thead>
+<tr>
+<th>Вариант</th>
+<th>Если строка занята</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FOR UPDATE</code></td>
+<td>ждать</td>
+</tr>
+<tr>
+<td><code>FOR UPDATE NOWAIT</code></td>
+<td>сразу ошибка</td>
+</tr>
+<tr>
+<td><code>FOR UPDATE SKIP LOCKED</code></td>
+<td>пропустить (очереди задач)</td>
+</tr>
+</tbody>
+</table>
+<p>Неизбежным риском при работе с блокировками являются взаимоблокировки (deadlocks).</p>
+<h4>Взаимоблокировки</h4>
+<p>Транзакции ждут друг друга по кругу. СУБД находит цикл в графе ожиданий: Oracle — ORA-00060, откат оператора; PostgreSQL — проверка после <code>deadlock_timeout</code>, прерывание транзакции.</p>
+<p><strong>Профилактика:</strong> единый порядок захвата, короткие транзакции, повтор после ошибки.</p></article><article id="q43"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">43</span>Языки PL/SQL и PL/pgSQL: структура блока, объявление переменных и типов (%TYPE, %ROWTYPE), управляющие конструкции, циклы, анонимные блоки.</h1><p><strong>PL/SQL</strong> (Oracle) и <strong>PL/pgSQL</strong> (PostgreSQL) — процедурные расширения SQL, выполняемые на сервере. Основной единицей программы в них является блок.</p>
+<h4>Структура блока</h4>
+<pre><code>DECLARE      -- объявления (необязательно)
+BEGIN        -- исполняемая часть
+EXCEPTION    -- обработка ошибок (необязательно)
+END;
+</code></pre>
+<p>Блоки могут вкладываться. В секции объявлений задаются переменные, константы и типы, причём их удобно привязывать к структуре таблиц.</p>
+<h4>Переменные и типы</h4>
+<pre><code class="language-sql">v_name  emp.name%TYPE;      -- тип как у столбца
+r_emp   emp%ROWTYPE;        -- запись как строка таблицы
+c_rate  CONSTANT numeric := 0.13;
+</code></pre>
+<p>Можно объявлять свои типы (записи, коллекции в PL/SQL). Логику выполнения внутри блока определяют ветвления и циклы.</p>
+<h4>Управляющие конструкции и циклы</h4>
+<ul>
+<li><code>IF … ELSIF … ELSE … END IF</code>, <code>CASE</code>.</li>
+<li><code>LOOP … EXIT WHEN …</code>, <code>WHILE … LOOP</code>, <code>FOR i IN 1..n LOOP</code>, <code>FOR r IN (SELECT …) LOOP</code>.</li>
+</ul>
+<p>Для разового выполнения процедурного кода без создания хранимого объекта используют анонимные блоки.</p>
+<h4>Анонимные блоки</h4>
+<p>Без имени, не сохраняются, выполняются разово. В PostgreSQL — через <code>DO</code>:</p>
+<pre><code class="language-sql">DO $$
+DECLARE total int := 0; r record;
+BEGIN
+  FOR r IN SELECT id FROM emp LOOP total := total + 1; END LOOP;
+  RAISE NOTICE 'Строк: %', total;
+END $$;
+</code></pre>
+<p>Вывод: <code>DBMS_OUTPUT.PUT_LINE</code> / <code>RAISE NOTICE</code>.</p></article><article id="q44"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">44</span>Хранимые процедуры и функции: параметры и режимы их передачи, возвращаемые значения, права definer и invoker. Пакеты Oracle.</h1><p>Для многократного использования серверного кода его оформляют в виде хранимых процедур и функций.</p>
+<h4>Процедуры и функции</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Функция</th>
+<th>Процедура</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Результат</td>
+<td>возвращает значение</td>
+<td>через параметры</td>
+</tr>
+<tr>
+<td>Вызов</td>
+<td>в выражениях SQL</td>
+<td>отдельным оператором (CALL)</td>
+</tr>
+</tbody>
+</table>
+<p>Обмен данными с вызывающим кодом происходит через параметры различных режимов.</p>
+<h4>Параметры и режимы</h4>
+<p><code>IN</code> (по умолчанию) — вход; <code>OUT</code> — выход; <code>IN OUT</code> (<code>INOUT</code>) — оба. Передача по позиции или по имени.</p>
+<p>Способы возврата результата и возможности управления транзакциями различаются между функциями и процедурами.</p>
+<h4>Возвращаемые значения</h4>
+<p>Функция возвращает одно значение; в PostgreSQL также <code>SETOF</code> и <code>TABLE</code>. Процедуры PostgreSQL (с 11) могут управлять транзакциями при допустимом контексте вызова.</p>
+<p>Важным аспектом безопасности является выбор прав, с которыми выполняется подпрограмма.</p>
+<h4>Права definer и invoker</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Definer</th>
+<th>Invoker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Чьи права</td>
+<td>владельца</td>
+<td>вызывающего</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>по умолчанию</td>
+<td><code>AUTHID CURRENT_USER</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>SECURITY DEFINER</code></td>
+<td>по умолчанию</td>
+</tr>
+</tbody>
+</table>
+<p>Для SECURITY DEFINER фиксируют <code>search_path</code>. В Oracle для логической группировки связанных подпрограмм предусмотрены пакеты.</p>
+<h4>Пакеты Oracle</h4>
+<p>Объединяют процедуры, функции, типы, переменные, курсоры.</p>
+<ul>
+<li><strong>Спецификация</strong> — публичный интерфейс; <strong>тело</strong> — реализация и скрытые элементы.</li>
+<li>Дают инкапсуляцию, перегрузку, состояние на время сессии.</li>
+<li>Изменение только тела не инвалидирует зависимые объекты.</li>
+</ul>
+<p>В PostgreSQL пакетов нет, используют схемы.</p></article><article id="q45"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">45</span>Курсоры: неявные и явные курсоры, атрибуты курсоров, курсорные циклы, курсорные переменные (REF CURSOR, refcursor).</h1><p><strong>Курсор</strong> — указатель на результат запроса для обработки по строкам или порциями. Для простых операций СУБД управляет ими автоматически.</p>
+<h4>Неявные курсоры</h4>
+<p>Создаются для DML и SELECT INTO. Атрибуты: <code>SQL%FOUND</code>, <code>SQL%NOTFOUND</code>, <code>SQL%ROWCOUNT</code>; в PL/pgSQL — <code>FOUND</code>, <code>GET DIAGNOSTICS</code>.</p>
+<p>Когда требуется полный контроль над построчной обработкой, объявляют явный курсор.</p>
+<h4>Явные курсоры</h4>
+<p>Объявление $\to$ <code>OPEN</code> $\to$ <code>FETCH</code> $\to$ <code>CLOSE</code>. Атрибуты: <code>%FOUND</code>, <code>%NOTFOUND</code>, <code>%ROWCOUNT</code>, <code>%ISOPEN</code>. Могут иметь параметры.</p>
+<p>Чтобы не писать ручное открытие, чтение и закрытие, чаще используют курсорный цикл.</p>
+<h4>Курсорный цикл</h4>
+<p>Сам открывает, читает и закрывает курсор:</p>
+<pre><code class="language-sql">DECLARE
+  CURSOR c(p_dept NUMBER) IS SELECT ename FROM emp WHERE deptno = p_dept;
+BEGIN
+  FOR r IN c(10) LOOP DBMS_OUTPUT.PUT_LINE(r.ename); END LOOP;
+END;
+</code></pre>
+<p>Если запрос нужно формировать динамически или передавать результат между подпрограммами, применяют курсорные переменные.</p>
+<h4>Курсорные переменные</h4>
+<p>Ссылка на курсор, открываемый с разными запросами; передаётся в подпрограммы и клиенту. Oracle: <code>REF CURSOR</code>, <code>SYS_REFCURSOR</code>; PostgreSQL: <code>refcursor</code> (обычно в пределах транзакции).</p>
+<p><code>WHERE CURRENT OF</code> изменяет текущую строку курсора с FOR UPDATE. Если хватает одного SQL-оператора, курсор не нужен.</p></article><article id="q46"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">46</span>Обработка ошибок: исключения, предопределённые и пользовательские исключения, RAISE, RAISE_APPLICATION_ERROR, GET STACKED DIAGNOSTICS, распространение исключений.</h1><p><strong>Исключение</strong> — ошибка, передающая управление в секцию <code>EXCEPTION</code>. Наиболее частые системные ошибки имеют готовые имена.</p>
+<h4>Предопределённые</h4>
+<p>Oracle: <code>NO_DATA_FOUND</code>, <code>TOO_MANY_ROWS</code>, <code>DUP_VAL_ON_INDEX</code>, <code>ZERO_DIVIDE</code>. PostgreSQL: коды SQLSTATE и имена (<code>unique_violation</code>, <code>no_data_found</code>).</p>
+<p>Для контроля бизнес-правил программист может определять и возбуждать собственные исключения.</p>
+<h4>Пользовательские, RAISE, RAISE_APPLICATION_ERROR</h4>
+<pre><code class="language-sql">-- Oracle
+DECLARE e_low EXCEPTION;
+BEGIN
+  RAISE e_low;
+EXCEPTION WHEN e_low THEN
+  RAISE_APPLICATION_ERROR(-20001, 'Мало средств');  -- -20999…-20000
+END;
+-- PostgreSQL
+RAISE EXCEPTION 'Мало средств' USING ERRCODE = 'P0001';
+</code></pre>
+<p>Чтобы получить подробную информацию о возникшей ошибке в обработчике, используют средства диагностики.</p>
+<h4>Диагностика</h4>
+<p><code>SQLCODE</code>, <code>SQLERRM</code> (Oracle); <code>GET STACKED DIAGNOSTICS</code> (PostgreSQL):</p>
+<pre><code class="language-sql">EXCEPTION WHEN OTHERS THEN
+  GET STACKED DIAGNOSTICS v_msg = MESSAGE_TEXT;
+  RAISE;
+</code></pre>
+<p><code>WHEN OTHERS THEN NULL</code> скрывает ошибки. Если исключение не перехвачено в текущем блоке, оно передаётся выше по стеку вызовов.</p>
+<h4>Распространение</h4>
+<p>Из внутреннего блока во внешний $\to$ вызывающая программа $\to$ клиент. Ошибки секции DECLARE тот же блок не ловит.</p>
+<ul>
+<li>PostgreSQL: блок с EXCEPTION — подтранзакция, при перехвате изменения блока откатываются.</li>
+<li>Oracle: откатывается только ошибочный оператор.</li>
+<li>PL/pgSQL: ошибки «нет строк / много строк» у SELECT INTO — только с <code>STRICT</code>.</li>
+</ul></article><article id="q47"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">47</span>Триггеры: строчные и операторные, BEFORE, AFTER и INSTEAD OF триггеры, псевдозаписи OLD и NEW, порядок срабатывания, ограничения и риски использования.</h1><p><strong>Триггер</strong> — программа, запускаемая автоматически при событии (INSERT, UPDATE, DELETE). Классифицируются они по уровню и моменту срабатывания.</p>
+<h4>Виды</h4>
+<table>
+<thead>
+<tr>
+<th>Признак</th>
+<th>Варианты</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Уровень</td>
+<td><strong>строчный</strong> (<code>FOR EACH ROW</code>) — на каждую строку; <strong>операторный</strong> — один раз на оператор</td>
+</tr>
+<tr>
+<td>Время</td>
+<td><strong>BEFORE</strong> — проверить или исправить; <strong>AFTER</strong> — аудит, связанные таблицы; <strong>INSTEAD OF</strong> — вместо операции (представления)</td>
+</tr>
+</tbody>
+</table>
+<p>Доступ к изменяемым данным внутри строчного триггера обеспечивают псевдозаписи OLD и NEW.</p>
+<h4>OLD и NEW</h4>
+<p>INSERT — только NEW; DELETE — только OLD; UPDATE — обе. NEW можно менять в BEFORE. В PostgreSQL триггер = функция <code>RETURNS trigger</code> + сам триггер; <code>RETURN NULL</code> в строчном BEFORE отменяет операцию над строкой.</p>
+<p>При наличии нескольких триггеров на одной таблице они выполняются в строгой последовательности.</p>
+<h4>Порядок срабатывания</h4>
+<p>Операторный BEFORE $\to$ для каждой строки: строчный BEFORE $\to$ изменение $\to$ строчный AFTER $\to$ операторный AFTER. Однотипные: PostgreSQL — по алфавиту имён, Oracle — можно задать <code>FOLLOWS</code>.</p>
+<p>Несмотря на удобство, триггеры требуют осторожности из-за ряда ограничений и побочных эффектов.</p>
+<h4>Ограничения и риски</h4>
+<ul>
+<li>Oracle: строчный триггер не может обращаться к изменяемой таблице (<strong>ORA-04091 mutating table</strong>); решение — compound trigger.</li>
+<li>Скрытая логика, замедление массовых операций, каскады и рекурсия.</li>
+<li>Если достаточно декларативного ограничения — использовать его.</li>
+</ul></article><article id="q48"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">48</span>DDL-триггеры и системные триггеры Oracle, событийные триггеры PostgreSQL (event triggers): назначение и примеры применения.</h1><p>Помимо DML-событий, триггеры могут реагировать на изменение структуры БД и системные события. В Oracle для этого предусмотрены два класса триггеров.</p>
+<h4>DDL-триггеры Oracle</h4>
+<p>Срабатывают на CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE; уровни <code>ON SCHEMA</code>, <code>ON DATABASE</code>.</p>
+<p>На события уровня сессии и экземпляра реагируют системные триггеры.</p>
+<h4>Системные триггеры Oracle</h4>
+<p>LOGON, LOGOFF, STARTUP, SHUTDOWN, SERVERERROR.</p>
+<pre><code class="language-sql">CREATE TRIGGER no_drop BEFORE DROP ON SCHEMA
+BEGIN
+  RAISE_APPLICATION_ERROR(-20010, 'Удаление запрещено');
+END;
+</code></pre>
+<p>В PostgreSQL аналогичные задачи решаются с помощью событийных триггеров.</p>
+<h4>Event triggers PostgreSQL</h4>
+<p>События: <code>ddl_command_start</code>, <code>ddl_command_end</code>, <code>sql_drop</code>, <code>table_rewrite</code>, <code>login</code> (17+). Действуют на всю базу; функция <code>RETURNS event_trigger</code>, <code>TG_TAG</code> — команда; создаёт суперпользователь.</p>
+<pre><code class="language-sql">CREATE FUNCTION deny() RETURNS event_trigger LANGUAGE plpgsql AS
+$$ BEGIN RAISE EXCEPTION 'Команда % запрещена', TG_TAG; END $$;
+CREATE EVENT TRIGGER no_drop ON ddl_command_start
+  WHEN TAG IN ('DROP TABLE') EXECUTE FUNCTION deny();
+</code></pre>
+<p>На практике такие триггеры используют для контроля и администрирования.</p>
+<h4>Применение</h4>
+<p>Аудит изменений схемы, запрет удаления объектов, контроль именования, настройка сессии при входе. <strong>Риск:</strong> ошибка в LOGON-триггере может заблокировать вход.</p></article><article id="q49"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">49</span>Коллекции PL/SQL (ассоциативные массивы, вложенные таблицы, VARRAY) и массивы PostgreSQL. Массовая обработка: BULK COLLECT и FORALL.</h1><p>Для работы с наборами однотипных элементов в памяти процедурные языки предоставляют коллекции и массивы.</p>
+<h4>Коллекции PL/SQL</h4>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Индекс</th>
+<th>Размер</th>
+<th>В столбце таблицы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ассоциативный массив</strong></td>
+<td>число или строка</td>
+<td>не ограничен</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><strong>Вложенная таблица</strong></td>
+<td>целые, возможны пропуски</td>
+<td>не ограничен</td>
+<td>да</td>
+</tr>
+<tr>
+<td><strong>VARRAY</strong></td>
+<td>целые подряд</td>
+<td>задан максимум</td>
+<td>да</td>
+</tr>
+</tbody>
+</table>
+<p>Методы: COUNT, FIRST, LAST, NEXT, EXISTS, EXTEND, TRIM, DELETE. Вложенные таблицы и VARRAY инициализируют конструктором. В PostgreSQL вместо трёх видов коллекций используются встроенные массивы.</p>
+<h4>Массивы PostgreSQL</h4>
+<p>Любой тип может быть массивом (<code>int[]</code>), индексация с 1. <code>array_agg</code>, <code>unnest</code>, <code>= ANY(arr)</code>, индекс GIN.</p>
+<p>В PL/SQL коллекции особенно важны для ускорения пакетной обработки данных.</p>
+<h4>BULK COLLECT и FORALL</h4>
+<p>Уменьшают переключения контекста между PL/SQL и SQL.</p>
+<pre><code class="language-sql">FETCH c BULK COLLECT INTO ids LIMIT 1000;
+FORALL i IN 1..ids.COUNT SAVE EXCEPTIONS
+  UPDATE emp SET sal = sal * 1.1 WHERE empno = ids(i);
+</code></pre>
+<ul>
+<li><code>BULK COLLECT</code> — выборка многих строк за раз; <code>LIMIT</code> бережёт PGA.</li>
+<li><code>FORALL</code> — один DML пакетом, это не цикл.</li>
+<li><code>SAVE EXCEPTIONS</code> — ошибки собираются в <code>SQL%BULK_EXCEPTIONS</code>.</li>
+</ul>
+<p>Один SQL-оператор предпочтительнее, если его достаточно.</p></article><article id="q50"><p class="sec">Раздел 6. Серверное программирование на PL/SQL и PL/pgSQL</p><h1><span class="num">50</span>Динамический SQL: EXECUTE IMMEDIATE и DBMS_SQL в Oracle, EXECUTE в PL/pgSQL. SQL-инъекции и защита от них.</h1><p><strong>Динамический SQL</strong> формируется строкой во время выполнения: неизвестные имена объектов, переменные условия, DDL из процедур. Для его запуска в СУБД есть специализированные инструменты.</p>
+<h4>Средства</h4>
+<table>
+<thead>
+<tr>
+<th>Средство</th>
+<th>Применение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EXECUTE IMMEDIATE</code> (Oracle)</td>
+<td>Основной способ; <code>USING</code> — параметры, <code>INTO</code> — результат</td>
+</tr>
+<tr>
+<td><code>DBMS_SQL</code> (Oracle)</td>
+<td>Неизвестно число или типы столбцов и параметров</td>
+</tr>
+<tr>
+<td><code>EXECUTE</code> (PL/pgSQL)</td>
+<td>С <code>USING</code> и <code>INTO</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">EXECUTE IMMEDIATE 'SELECT ename FROM emp WHERE empno = :1' INTO v USING p_id;
+
+EXECUTE format('SELECT count(*) FROM %I WHERE status = $1', tbl)
+  INTO n USING p_status;
+</code></pre>
+<p>Главная угроза при сборке запросов из строк — возможность внедрения стороннего кода.</p>
+<h4>SQL-инъекции</h4>
+<p>Ввод пользователя становится частью кода: при склейке строки <code>x' OR '1'='1</code> делает условие всегда истинным.</p>
+<p>Чтобы исключить эту уязвимость, необходимо соблюдать строгие правила безопасности.</p>
+<h4>Защита</h4>
+<ul>
+<li>Связываемые переменные для значений.</li>
+<li>Имена объектов и направление сортировки — белый список, <code>DBMS_ASSERT</code>, <code>%I</code> / <code>quote_ident</code>.</li>
+<li>Литералы при необходимости — <code>%L</code> / <code>quote_literal</code>.</li>
+<li>Наименьшие привилегии, осторожность с definer rights, без подробных ошибок пользователю.</li>
+</ul></article><article id="q51"><p class="sec">Раздел 7. Секционирование таблиц</p><h1><span class="num">51</span>Секционирование таблиц: назначение, виды секционирования (RANGE, LIST, HASH, составное), выбор ключа секционирования. Реализация в Oracle и PostgreSQL.</h1><p><strong>Секционирование</strong> — разделение логической таблицы на физические части по <strong>ключу секционирования</strong>.</p>
+<p><strong>Назначение:</strong> ускорение запросов к части данных, обслуживание по частям, быстрое удаление и архивирование. Распределение строк по секциям задаётся выбранной стратегией.</p>
+<h4>Виды</h4>
+<table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Распределение</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RANGE</td>
+<td>интервалы</td>
+<td>месяцы</td>
+</tr>
+<tr>
+<td>LIST</td>
+<td>списки значений</td>
+<td>регионы</td>
+</tr>
+<tr>
+<td>HASH</td>
+<td>хеш ключа, равномерно</td>
+<td>id клиента</td>
+</tr>
+<tr>
+<td>Составное</td>
+<td>секции с подсекциями</td>
+<td>дата + клиент</td>
+</tr>
+</tbody>
+</table>
+<p>Успех секционирования напрямую зависит от правильного выбора ключа.</p>
+<h4>Выбор ключа</h4>
+<p>Часто встречается в условиях запросов, соответствует жизненному циклу данных, даёт секции разумного размера. Слишком много секций замедляет планирование; без ключа в условии читаются все.</p>
+<p>Синтаксически декларативное секционирование в PostgreSQL и Oracle выглядит очень похоже.</p>
+<h4>Реализация</h4>
+<ul>
+<li><strong>PostgreSQL</strong> (декларативное с 10):</li>
+</ul>
+<pre><code class="language-sql">CREATE TABLE sales (id bigint, d date, amt numeric) PARTITION BY RANGE (d);
+CREATE TABLE sales_2026 PARTITION OF sales
+  FOR VALUES FROM ('2026-01-01') TO ('2027-01-01');  -- верхняя граница не входит
+</code></pre>
+<ul>
+<li><strong>Oracle</strong> (лицензируемая опция): также interval (автосоздание секций), reference и др.</li>
+</ul>
+<pre><code class="language-sql">CREATE TABLE sales (id NUMBER, d DATE) PARTITION BY RANGE (d)
+  (PARTITION p2026 VALUES LESS THAN (DATE '2027-01-01'));
+</code></pre></article><article id="q52"><p class="sec">Раздел 7. Секционирование таблиц</p><h1><span class="num">52</span>Отсечение секций (partition pruning), локальные и глобальные индексы секционированных таблиц, обслуживание секций: добавление, удаление, отсоединение, обмен.</h1><p>Главный выигрыш в производительности запросов к секционированным таблицам даёт механизм отсечения лишних секций.</p>
+<h4>Partition pruning</h4>
+<p>Исключение секций, где нужных строк быть не может. <strong>Статическое</strong> — при планировании, <strong>динамическое</strong> — при выполнении. Может не сработать, если ключ обёрнут в функцию. Проверяется по плану.</p>
+<p>При индексировании секционированных таблиц важно различать локальные и глобальные индексы.</p>
+<h4>Локальные и глобальные индексы</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Локальный</th>
+<th>Глобальный (Oracle)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Структура</td>
+<td>своя часть на каждую секцию</td>
+<td>общий на таблицу</td>
+</tr>
+<tr>
+<td>Обслуживание секций</td>
+<td>затрагивает только свою часть</td>
+<td>может стать UNUSABLE без UPDATE GLOBAL INDEXES</td>
+</tr>
+</tbody>
+</table>
+<p>В PostgreSQL глобальных нет: PK и UNIQUE должны включать ключ секционирования. Второе ключевое преимущество секционирования — быстрые операции обслуживания жизненного цикла данных.</p>
+<h4>Обслуживание</h4>
+<table>
+<thead>
+<tr>
+<th>Операция</th>
+<th>Суть</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Добавление</td>
+<td>Секцию создают заранее, иначе вставка даст ошибку (без DEFAULT)</td>
+</tr>
+<tr>
+<td>Удаление (DROP)</td>
+<td>Почти мгновенно по сравнению с DELETE</td>
+</tr>
+<tr>
+<td>Отсоединение (DETACH)</td>
+<td>Секция становится отдельной таблицей; <code>CONCURRENTLY</code> снижает блокировки (PostgreSQL)</td>
+</tr>
+<tr>
+<td>Присоединение (ATTACH)</td>
+<td>Обратное; заранее созданный CHECK избавляет от проверки строк</td>
+</tr>
+<tr>
+<td>Обмен (EXCHANGE, Oracle)</td>
+<td>Секция и таблица меняются местами только в метаданных — быстрая загрузка</td>
+</tr>
+</tbody>
+</table></article><article id="q53"><p class="sec">Раздел 8. Безопасность и управление доступом</p><h1><span class="num">53</span>Безопасность баз данных: аутентификация, пользователи, схемы и роли, принцип наименьших привилегий. Особенности модели безопасности Oracle и PostgreSQL.</h1><ul>
+<li><strong>Аутентификация</strong> — проверка личности.</li>
+<li><strong>Авторизация</strong> — определение разрешённых действий.</li>
+<li><strong>Пользователь</strong> — учётная запись; <strong>схема</strong> — пространство объектов; <strong>роль</strong> — набор привилегий.</li>
+</ul>
+<p>Фундаментальным правилом при раздаче прав выступает принцип наименьших привилегий.</p>
+<h4>Принцип наименьших привилегий</h4>
+<p>Только необходимые права; приложение не работает под администратором или владельцем схемы.</p>
+<p>При реализации этой модели безопасности Oracle и PostgreSQL используют заметно различающиеся подходы.</p>
+<h4>Особенности Oracle и PostgreSQL</h4>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>Oracle</th>
+<th>PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пользователь и роль</td>
+<td>разные сущности</td>
+<td>едины (пользователь = роль с LOGIN)</td>
+</tr>
+<tr>
+<td>Схема</td>
+<td>одноимённая у пользователя</td>
+<td>не связана обязательно</td>
+</tr>
+<tr>
+<td>Аутентификация</td>
+<td>пароль, ОС, Kerberos, сертификаты, каталоги</td>
+<td><code>pg_hba.conf</code>: scram-sha-256, peer, cert и др.; первая подходящая строка</td>
+</tr>
+<tr>
+<td>Администратор</td>
+<td>SYS, SYSDBA</td>
+<td>суперпользователь (обходит проверки)</td>
+</tr>
+<tr>
+<td>Прочее</td>
+<td>профили паролей и ресурсов; общие и локальные пользователи (CDB/PDB)</td>
+<td>роли общие для кластера</td>
+</tr>
+</tbody>
+</table>
+<p>Дополнительно: TLS, шифрование данных, аудит, обновления, защита копий.</p></article><article id="q54"><p class="sec">Раздел 8. Безопасность и управление доступом</p><h1><span class="num">54</span>Системные и объектные привилегии: GRANT и REVOKE, WITH GRANT OPTION и WITH ADMIN OPTION, роли и наследование привилегий, привилегии по умолчанию.</h1><p>Права доступа в СУБД делятся на два уровня в зависимости от того, относятся они ко всей системе или к конкретным объектам.</p>
+<h4>Системные и объектные привилегии</h4>
+<ul>
+<li><strong>Системные</strong> — действия в БД (подключение, создание объектов).</li>
+<li><strong>Объектные</strong> — действия с объектом (SELECT, UPDATE, EXECUTE).</li>
+</ul>
+<p>Выдача и отзыв прав выполняются операторами DCL.</p>
+<h4>GRANT и REVOKE</h4>
+<pre><code class="language-sql">CREATE ROLE reader;
+GRANT SELECT ON hr.emp TO reader;
+GRANT reader TO ivan;
+REVOKE SELECT ON hr.emp FROM reader;
+</code></pre>
+<p>При необходимости делегировать право дальнейшей передачи привилегий используют специальные опции.</p>
+<h4>WITH GRANT OPTION и WITH ADMIN OPTION</h4>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Для чего</th>
+<th>Отзыв</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GRANT OPTION</td>
+<td>передавать объектную привилегию</td>
+<td>Oracle — каскадно; PostgreSQL требует CASCADE при зависимых</td>
+</tr>
+<tr>
+<td>ADMIN OPTION</td>
+<td>передавать роли (и системные привилегии в Oracle)</td>
+<td>Oracle — без каскада для системных</td>
+</tr>
+</tbody>
+</table>
+<p>Для упрощения администрирования привилегии объединяют в роли с возможностью наследования.</p>
+<h4>Роли и наследование</h4>
+<p>Роли вкладываются друг в друга. PostgreSQL: <code>INHERIT</code>, иначе нужен <code>SET ROLE</code>; атрибуты (LOGIN, SUPERUSER) не наследуются. Oracle: роли по умолчанию или через SET ROLE; в definer-подпрограммах права от ролей не действуют.</p>
+<p>Чтобы права автоматически распространялись на будущие таблицы, настраивают привилегии по умолчанию.</p>
+<h4>Привилегии по умолчанию</h4>
+<p><code>GRANT … ON ALL TABLES</code> действует только на существующие. PostgreSQL:</p>
+<pre><code class="language-sql">ALTER DEFAULT PRIVILEGES FOR ROLE owner IN SCHEMA hr
+  GRANT SELECT ON TABLES TO reader;
+</code></pre>
+<p>Также нужны CONNECT на базу и USAGE на схему.</p></article><article id="q55"><p class="sec">Раздел 8. Безопасность и управление доступом</p><h1><span class="num">55</span>Разграничение доступа на уровне строк: Oracle Virtual Private Database (VPD) и Row Level Security в PostgreSQL. Политики USING и WITH CHECK.</h1><p>Разграничение доступа на уровне строк ограничивает, <strong>какие строки</strong> видит и меняет пользователь, независимо от текста запроса. В Oracle для этого служит технология VPD.</p>
+<h4>Oracle VPD</h4>
+<p>Функция политики возвращает условие, которое СУБД добавляет к запросу; привязка — <code>DBMS_RLS.ADD_POLICY</code>.</p>
+<ul>
+<li>Пример условия: <code>owner_name = SYS_CONTEXT('USERENV','SESSION_USER')</code>.</li>
+<li>Контекст приложения хранит параметры сессии.</li>
+<li><code>update_check</code> не даёт вывести строку за условие.</li>
+<li>Может скрывать столбцы; не действует на SYS и имеющих EXEMPT ACCESS POLICY.</li>
+</ul>
+<p>В PostgreSQL аналогичная защита встроена в виде механизма Row Level Security (RLS).</p>
+<h4>PostgreSQL RLS</h4>
+<pre><code class="language-sql">ALTER TABLE docs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_docs ON docs
+  USING (owner_name = current_user)
+  WITH CHECK (owner_name = current_user);
+</code></pre>
+<p>Поведение политик RLS управляется двумя ключевыми выражениями.</p>
+<h4>USING и WITH CHECK</h4>
+<table>
+<thead>
+<tr>
+<th>Выражение</th>
+<th>Проверяет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USING</td>
+<td>какие существующие строки доступны (SELECT, UPDATE, DELETE)</td>
+</tr>
+<tr>
+<td>WITH CHECK</td>
+<td>новое состояние строки (INSERT, UPDATE)</td>
+</tr>
+</tbody>
+</table>
+<p>Без подходящих политик строки недоступны. Permissive объединяются по OR, restrictive — по AND. Обходят: суперпользователь, BYPASSRLS, владелец (без FORCE ROW LEVEL SECURITY).</p></article><article id="q56"><p class="sec">Раздел 8. Безопасность и управление доступом</p><h1><span class="num">56</span>Аудит действий в базе данных: unified audit в Oracle, pgAudit и журналирование в PostgreSQL. Управление объёмом и хранением журналов аудита.</h1><p><strong>Аудит</strong> — регистрация «кто, когда и что сделал»; не предотвращает, а выявляет нарушения. В современных версиях Oracle для этого используется унифицированный аудит.</p>
+<h4>Oracle unified audit</h4>
+<p>Единый журнал, представление <code>UNIFIED_AUDIT_TRAIL</code>.</p>
+<pre><code class="language-sql">CREATE AUDIT POLICY emp_policy ACTIONS DELETE ON hr.emp;
+AUDIT POLICY emp_policy;
+</code></pre>
+<p>Действия, привилегии, роли, условия; fine-grained auditing — отдельные строки и столбцы.</p>
+<p>В PostgreSQL аудит строится на штатном журналировании и расширении pgAudit.</p>
+<h4>PostgreSQL</h4>
+<ul>
+<li><strong>Журналирование:</strong> <code>log_statement</code>, <code>log_connections</code>, <code>log_disconnections</code>, <code>log_line_prefix</code>.</li>
+<li><strong>pgAudit:</strong> сессионный аудит (классы READ, WRITE, DDL, ROLE) и объектный.</li>
+</ul>
+<p>Чтобы аудит не переполнил диски и сам не стал уязвимостью, его журналами нужно грамотно управлять.</p>
+<h4>Объём и хранение</h4>
+<ul>
+<li>Аудировать только значимое: неудачные входы, изменения прав и структуры, действия администраторов, чувствительные данные.</li>
+<li>Ротация, сроки хранения (<code>DBMS_AUDIT_MGMT</code> в Oracle), контроль места.</li>
+<li>Централизованное хранение и защита от изменения.</li>
+<li>В текстах команд могут быть пароли и персональные данные.</li>
+</ul></article><article id="q57"><p class="sec">Раздел 9. Резервное копирование и восстановление</p><h1><span class="num">57</span>Стратегия резервного копирования: RPO и RTO, логические и физические копии, полные и инкрементальные копии, политика хранения, проверка копий.</h1><p>Разработка стратегии резервного копирования всегда начинается с определения бизнес-требований — показателей RPO и RTO.</p>
+<h4>RPO и RTO</h4>
+<ul>
+<li><strong>RPO</strong> — допустимая потеря данных во времени; определяет частоту копий и архивирование журналов.</li>
+<li><strong>RTO</strong> — допустимое время восстановления; определяет способ хранения и процедуру.</li>
+</ul>
+<p>Исходя из этих целевых показателей подбирают подходящие виды резервных копий.</p>
+<h4>Виды копий</h4>
+<table>
+<thead>
+<tr>
+<th>Вид</th>
+<th>Особенности</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Логическая</strong></td>
+<td>Объекты и данные; переносима, восстанавливает отдельные таблицы</td>
+</tr>
+<tr>
+<td><strong>Физическая</strong></td>
+<td>Файлы БД; быстрее для больших баз, с журналами — PITR</td>
+</tr>
+<tr>
+<td><strong>Полная</strong></td>
+<td>Все данные</td>
+</tr>
+<tr>
+<td><strong>Инкрементальная</strong></td>
+<td>Изменения после предыдущей копии</td>
+</tr>
+<tr>
+<td><strong>Разностная</strong></td>
+<td>Изменения после последней полной</td>
+</tr>
+</tbody>
+</table>
+<p>Горячая — на работающей БД, холодная — на остановленной. Надёжность самих копий обеспечивается продуманной политикой хранения.</p>
+<h4>Политика хранения</h4>
+<p>Сколько копий и как долго (окно восстановления). Правило <strong>3-2-1</strong>: три копии, два носителя, одна вне площадки. Шифрование и защита от удаления.</p>
+<p>Однако сама по себе копия ничего не гарантирует без регулярной проверки.</p>
+<h4>Проверка копий</h4>
+<p>Регулярное тестовое восстановление на отдельном сервере с замером времени против RTO. Репликация не заменяет копию.</p></article><article id="q58"><p class="sec">Раздел 9. Резервное копирование и восстановление</p><h1><span class="num">58</span>Логическое резервное копирование: Oracle Data Pump (expdp, impdp), pg_dump, pg_dumpall и pg_restore. Возможности, ограничения, область применения.</h1><p>Логическое копирование — это выгрузка объектов и данных средствами СУБД в переносимом виде. В Oracle основным инструментом для этого выступает Data Pump.</p>
+<h4>Oracle Data Pump</h4>
+<pre><code class="language-bash">expdp system schemas=HR directory=DP_DIR dumpfile=hr.dmp
+impdp system directory=DP_DIR dumpfile=hr.dmp remap_schema=HR:HR_TEST
+</code></pre>
+<p>Уровни: база, схемы, таблицы, табличные пространства; <code>INCLUDE</code>/<code>EXCLUDE</code>, параллельность; согласованность на момент — <code>FLASHBACK_SCN</code> / <code>FLASHBACK_TIME</code>. Файлы — на сервере в объекте DIRECTORY.</p>
+<p>В PostgreSQL аналогичные задачи выполняют консольные утилиты выгрузки и восстановления.</p>
+<h4>PostgreSQL</h4>
+<table>
+<thead>
+<tr>
+<th>Утилита</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pg_dump</code></td>
+<td>одна база, согласованно, без блокировки чтения и записи</td>
+</tr>
+<tr>
+<td><code>pg_dumpall</code></td>
+<td>все базы и глобальные объекты (роли, табличные пространства)</td>
+</tr>
+<tr>
+<td><code>pg_restore</code></td>
+<td>восстановление форматов custom, directory, tar с выбором объектов</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">pg_dump -Fc -f shop.dump shop
+pg_restore -d shop_new -j 4 shop.dump
+</code></pre>
+<p>Plain SQL восстанавливают через psql. Параллельная выгрузка — directory; восстановление — custom и directory.</p>
+<p>При выборе логических копий важно учитывать их границы применимости.</p>
+<h4>Ограничения и применение</h4>
+<ul>
+<li>Медленно для больших баз; только на момент выгрузки, без PITR.</li>
+<li>Применение: миграция между версиями и платформами, копии схем для тестов, восстановление отдельной таблицы.</li>
+</ul></article><article id="q59"><p class="sec">Раздел 9. Резервное копирование и восстановление</p><h1><span class="num">59</span>Физическое резервное копирование и восстановление в Oracle: режим ARCHIVELOG, RMAN, команды BACKUP, RESTORE и RECOVER, каталог восстановления.</h1><p>Для полноценного физического резервного копирования работающей базы Oracle прежде всего требуется режим архивирования журналов.</p>
+<h4>Режим ARCHIVELOG</h4>
+<p>Заполненные журналы архивируются: возможны горячие копии и восстановление на любой момент. В NOARCHIVELOG — практически только холодные копии, изменения после копии теряются.</p>
+<p>Штатным инструментом создания и управления такими копиями является RMAN.</p>
+<h4>RMAN</h4>
+<p>Проверяет блоки, пропускает неиспользуемые, сжимает, шифрует, ведёт учёт. Инкрементальные уровни 0 и 1; block change tracking ускоряет.</p>
+<p>Весь жизненный цикл копирования и восстановления в RMAN опирается на три базовые команды.</p>
+<h4>Команды</h4>
+<pre><code>BACKUP INCREMENTAL LEVEL 0 DATABASE PLUS ARCHIVELOG;
+RESTORE DATABASE;
+RECOVER DATABASE;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BACKUP</td>
+<td>создаёт копию</td>
+</tr>
+<tr>
+<td>RESTORE</td>
+<td>возвращает файлы из копии</td>
+</tr>
+<tr>
+<td>RECOVER</td>
+<td>накатывает инкременты и журналы</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Полное восстановление</strong> — до последней транзакции; <strong>неполное</strong> — до времени или SCN, затем <code>OPEN RESETLOGS</code>. В крупных инфраструктурах для централизованного учёта копий используют каталог восстановления.</p>
+<h4>Каталог восстановления</h4>
+<p>Метаданные копий всегда в управляющем файле; каталог — схема в отдельной БД: долгая история, несколько баз, общие скрипты. Хранение: retention window, <code>DELETE OBSOLETE</code>; проверка — <code>VALIDATE</code>.</p></article><article id="q60"><p class="sec">Раздел 9. Резервное копирование и восстановление</p><h1><span class="num">60</span>Физическое резервное копирование в PostgreSQL: pg_basebackup, непрерывное архивирование WAL, pgBackRest. Восстановление на момент времени (PITR).</h1><p>Базовым встроенным средством создания физической копии в PostgreSQL является <code>pg_basebackup</code>.</p>
+<h4>pg_basebackup</h4>
+<p>Физическая копия всего кластера с работающего сервера по протоколу репликации; согласованность достигается воспроизведением WAL. С 17 — инкрементальные копии (<code>pg_combinebackup</code>).</p>
+<p>Чтобы иметь возможность восстановиться на произвольный момент после снятия базовой копии, включают непрерывное архивирование WAL.</p>
+<h4>Непрерывное архивирование WAL</h4>
+<pre><code>wal_level = replica
+archive_mode = on
+archive_command = 'test ! -f /arch/%f &amp;&amp; cp %p /arch/%f'
+</code></pre>
+<p><code>%p</code> — путь сегмента, <code>%f</code> — имя; успех возвращать только после сохранения. В промышленных системах вместо самописных скриптов чаще применяют специализированные менеджеры, такие как pgBackRest.</p>
+<h4>pgBackRest</h4>
+<p>Полные, разностные, инкрементальные копии; параллельность, сжатие, шифрование, объектные хранилища, контрольные суммы, политика хранения; конфигурация кластера — <strong>stanza</strong>.</p>
+<p>Совместное использование базовой копии и архива WAL позволяет выполнить восстановление на заданный момент времени (PITR).</p>
+<h4>PITR</h4>
+<ol>
+<li>Развернуть базовую копию в пустой каталог.</li>
+<li>Задать <code>restore_command</code> и цель (<code>recovery_target_time</code>).</li>
+<li>Создать <code>recovery.signal</code>, запустить сервер.</li>
+<li>После достижения цели завершить восстановление — начнётся новая <strong>timeline</strong>.</li>
+</ol></article><article id="q61"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">61</span>Высокая доступность баз данных: показатели доступности, единые точки отказа, RPO и RTO. Архитектурные подходы: резервный сервер, кластер с общим диском, кластер без разделяемых ресурсов.</h1><p><strong>Высокая доступность</strong> — продолжение обслуживания при отказах с минимальным перерывом. Количественно её оценивают через долю времени безотказной работы.</p>
+<h4>Показатели доступности</h4>
+<table>
+<thead>
+<tr>
+<th>Доступность</th>
+<th>Простой в год</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99,9 %</td>
+<td>$\approx$ 8,8 ч</td>
+</tr>
+<tr>
+<td>99,99 %</td>
+<td>$\approx$ 53 мин</td>
+</tr>
+<tr>
+<td>99,999 %</td>
+<td>$\approx$ 5 мин</td>
+</tr>
+</tbody>
+</table>
+<p>$A = \text{MTBF} / (\text{MTBF} + \text{MTTR})$. Главным препятствием на пути к высокой доступности являются единые точки отказа.</p>
+<h4>Единые точки отказа (SPOF)</h4>
+<p>Компонент, отказ которого останавливает систему: сервер, диск, коммутатор, питание, площадка. Устраняются резервированием.</p>
+<p>При проектировании отказоустойчивых решений, как и в резервном копировании, ориентируются на RPO и RTO.</p>
+<h4>RPO и RTO</h4>
+<p>RPO — допустимая потеря данных; RTO — допустимое время восстановления. Достичь заданных значений позволяют три основных архитектурных подхода.</p>
+<h4>Архитектурные подходы</h4>
+<table>
+<thead>
+<tr>
+<th>Подход</th>
+<th>Суть</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Резервный сервер</strong></td>
+<td>Своя копия данных, получает изменения</td>
+<td>Защита от отказа хранилища и площадки</td>
+<td>Время переключения, возможна потеря при async</td>
+</tr>
+<tr>
+<td><strong>Общий диск</strong> (Oracle RAC)</td>
+<td>Несколько серверов, одно хранилище</td>
+<td>Отказ узла почти незаметен</td>
+<td>Зависимость от хранилища и площадки</td>
+</tr>
+<tr>
+<td><strong>Shared nothing</strong></td>
+<td>У узла свои CPU, память, диски</td>
+<td>Масштабируемость</td>
+<td>Согласование узлов, распределённые транзакции</td>
+</tr>
+</tbody>
+</table>
+<p>Высокая доступность защищает от отказа компонентов, катастрофоустойчивость — от потери ЦОД.</p></article><article id="q62"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">62</span>Физическая потоковая репликация PostgreSQL: передача WAL, синхронный и асинхронный режимы, слоты репликации, горячий резерв (hot standby), конфликты на реплике.</h1><p>В основе отказоустойчивости PostgreSQL лежит физическая потоковая репликация, передающая журнал изменений по сети.</p>
+<h4>Передача WAL</h4>
+<p>Primary передаёт WAL реплике (<strong>walsender</strong> $\to$ <strong>walreceiver</strong>), та воспроизводит его и получает копию всего кластера. Начальная копия — <code>pg_basebackup</code>.</p>
+<p>В зависимости от требований к сохранности данных выбирают режим подтверждения транзакций.</p>
+<h4>Синхронный и асинхронный режимы</h4>
+<ul>
+<li><strong>Асинхронный:</strong> COMMIT не ждёт реплику; быстро, возможна потеря.</li>
+<li><strong>Синхронный:</strong> ждёт подтверждения (<code>synchronous_standby_names</code>); если реплики нет, фиксация ждёт.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>synchronous_commit</code></th>
+<th>Ожидание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>remote_write</td>
+<td>WAL записан в ОС реплики</td>
+</tr>
+<tr>
+<td>on</td>
+<td>WAL сброшен на диск реплики</td>
+</tr>
+<tr>
+<td>remote_apply</td>
+<td>изменения применены и видны</td>
+</tr>
+</tbody>
+</table>
+<p>Чтобы отстающая реплика не потеряла нужные ей сегменты WAL, используют слоты репликации.</p>
+<h4>Слоты репликации</h4>
+<p>Primary хранит WAL, пока реплика его не получит. Риск переполнения диска; ограничение — <code>max_slot_wal_keep_size</code>.</p>
+<p>Чтобы резервный сервер не простаивал, его часто переводят в режим горячего резерва.</p>
+<h4>Hot standby</h4>
+<p>Реплика принимает запросы только на чтение во время воспроизведения. Однако одновременное чтение и применение WAL может приводить к конфликтам.</p>
+<h4>Конфликты на реплике</h4>
+<p>Например, воспроизведение очистки удаляет версии, нужные запросу реплики. Ожидание до <code>max_standby_streaming_delay</code>, затем отмена запроса. <code>hot_standby_feedback</code> снижает число конфликтов, но может вызвать bloat на primary.</p>
+<p>Мониторинг: <code>pg_stat_replication</code>, <code>pg_replication_slots</code>.</p></article><article id="q63"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">63</span>Логическая репликация PostgreSQL: публикации и подписки, отличия от физической репликации, сценарии применения (миграция, обновление версии, интеграция).</h1><p>Логическая репликация передаёт изменения строк, извлечённые из WAL логическим декодированием (<code>wal_level = logical</code>). Настраивается она через модель публикаций и подписок.</p>
+<h4>Публикации и подписки</h4>
+<pre><code class="language-sql">CREATE PUBLICATION pub FOR TABLE orders;                 -- источник
+CREATE SUBSCRIPTION sub                                  -- получатель
+  CONNECTION 'host=primary dbname=shop' PUBLICATION pub;
+</code></pre>
+<p>Подписка обычно сначала копирует существующие данные. По своей гибкости этот механизм заметно отличается от физической репликации.</p>
+<h4>Отличия от физической</h4>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>Физическая</th>
+<th>Логическая</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Объём</td>
+<td>весь кластер</td>
+<td>выбранные таблицы</td>
+</tr>
+<tr>
+<td>Версии</td>
+<td>одна основная</td>
+<td>разные</td>
+</tr>
+<tr>
+<td>Получатель</td>
+<td>только чтение</td>
+<td>обычный сервер, запись возможна</td>
+</tr>
+<tr>
+<td>DDL</td>
+<td>передаётся</td>
+<td>не передаётся</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ограничения:</strong> значения последовательностей не синхронизируются автоматически; для UPDATE и DELETE нужна replica identity (обычно PK); конфликт останавливает применение. Благодаря независимости от версии и структуры кластера логическая репликация востребована в ряде практических задач.</p>
+<h4>Сценарии</h4>
+<ul>
+<li><strong>Миграция</strong> на другой сервер или платформу.</li>
+<li><strong>Обновление версии</strong> с минимальным простоем: синхронизация $\to$ остановка записи $\to$ перенос последовательностей $\to$ переключение.</li>
+<li><strong>Интеграция:</strong> сбор данных в хранилище, передача таблиц другим системам.</li>
+</ul></article><article id="q64"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">64</span>Oracle Data Guard: физическая и логическая резервная база, транспорт и применение redo, режимы защиты, Active Data Guard.</h1><p><strong>Data Guard</strong> — поддержание резервных баз (standby) для основной (primary). В зависимости от способа применения изменений различают физическую и логическую резервные базы.</p>
+<h4>Физическая и логическая standby</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Физическая</th>
+<th>Логическая</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Применение</td>
+<td>Redo Apply (поблочная копия)</td>
+<td>SQL Apply (redo $\to$ SQL)</td>
+</tr>
+<tr>
+<td>Доступ</td>
+<td>чтение с ADG</td>
+<td>открыта, свои индексы и объекты</td>
+</tr>
+<tr>
+<td>Ограничения</td>
+<td>—</td>
+<td>не все типы данных</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Snapshot standby</strong> — физическая копия, временно открытая на запись; затем изменения отбрасываются. Работа всей системы строится на двух процессах — доставке и применении журналов.</p>
+<h4>Транспорт и применение redo</h4>
+<p>Транспорт: <strong>SYNC</strong> (COMMIT ждёт подтверждения) или <strong>ASYNC</strong>. Применение (apply) — на стороне standby.</p>
+<p>Баланс между производительностью и защитой от потери данных задаётся выбором режима защиты.</p>
+<h4>Режимы защиты</h4>
+<table>
+<thead>
+<tr>
+<th>Режим</th>
+<th>Передача</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum Performance (по умолчанию)</td>
+<td>ASYNC</td>
+<td>быстро, возможна потеря</td>
+</tr>
+<tr>
+<td>Maximum Availability</td>
+<td>SYNC (или FAST SYNC)</td>
+<td>без потерь в норме; при недоступности standby продолжает работу</td>
+</tr>
+<tr>
+<td>Maximum Protection</td>
+<td>SYNC</td>
+<td>без потерь; если redo негде сохранить, primary останавливается</td>
+</tr>
+</tbody>
+</table>
+<p>Расширить возможности физической резервной базы позволяет опция Active Data Guard.</p>
+<h4>Active Data Guard</h4>
+<p>Лицензируемая опция: чтение с физической standby при идущем apply, резервное копирование на ней, автоматическое восстановление повреждённых блоков.</p></article><article id="q65"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">65</span>Переключение ролей и автоматическое восстановление после отказа: switchover и failover, Data Guard Broker и Fast-Start Failover, Patroni для PostgreSQL, защита от split-brain.</h1><p>При обслуживании или аварии основного сервера требуется перевести нагрузку на резервный узел; различают плановое и аварийное переключение.</p>
+<h4>Switchover и failover</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Switchover</th>
+<th>Failover</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Когда</td>
+<td>плановое</td>
+<td>авария primary</td>
+</tr>
+<tr>
+<td>Потеря данных</td>
+<td>нет</td>
+<td>возможна при async</td>
+</tr>
+</tbody>
+</table>
+<p>Старый primary возвращают как standby: Flashback Database (Oracle), <code>pg_rewind</code> (PostgreSQL) или пересоздание. В Oracle автоматизацию этого процесса берёт на себя Data Guard Broker.</p>
+<h4>Data Guard Broker и Fast-Start Failover</h4>
+<p>Broker (интерфейс DGMGRL) управляет конфигурацией и переключает одной командой. FSFO: процесс <strong>Observer</strong> на отдельном узле автоматически инициирует failover.</p>
+<p>В экосистеме PostgreSQL стандартом де-факто для автоматического управления кластером стал Patroni.</p>
+<h4>Patroni</h4>
+<p>Агент на каждом сервере; состояние в DCS (etcd и др.). Лидер продлевает ключ с TTL; если истёк — выбирается новый из реплик. Клиентов направляет на лидера балансировщик.</p>
+<p>Любая система автоматического переключения обязана предотвращать ситуацию расщепления кластера (split-brain).</p>
+<h4>Защита от split-brain</h4>
+<p>Два узла считают себя основными, данные расходятся.</p>
+<ul>
+<li><strong>Кворум</strong> (нечётное число участников).</li>
+<li><strong>Fencing</strong> / STONITH.</li>
+<li><strong>Watchdog</strong>.</li>
+<li>Лидер без связи с DCS переходит в режим без записи.</li>
+</ul>
+<p>Слишком малый таймаут даёт ложные переключения, большой — долгий простой.</p></article><article id="q66"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">66</span>Oracle Real Application Clusters: архитектура, общее хранилище, Cache Fusion, сервисы и балансировка подключений. Сравнение RAC и Data Guard.</h1><p><strong>RAC</strong> — несколько экземпляров на разных серверах работают с одной базой. Цели: отказоустойчивость и масштабирование.</p>
+<h4>Архитектура и общее хранилище</h4>
+<ul>
+<li>Общие файлы данных, управляющие и журналы (обычно <strong>ASM</strong>).</li>
+<li>У каждого экземпляра своя SGA, поток redo и undo.</li>
+<li><strong>Clusterware</strong>, voting disks (кворум), OCR (реестр), частная сеть <strong>interconnect</strong>.</li>
+</ul>
+<p>Ключевой технологией, позволяющей узлам эффективно делить данные в памяти, является Cache Fusion.</p>
+<h4>Cache Fusion</h4>
+<p>Блоки передаются между кэшами узлов по interconnect без записи на диск. Координация — <strong>GCS</strong> и <strong>GES</strong>. Частое изменение одних блоков разными узлами — узкое место.</p>
+<p>Распределением клиентских подключений между узлами управляют сервисы и механизм SCAN.</p>
+<h4>Сервисы и балансировка подключений</h4>
+<p>Сервис — логическое имя нагрузки, назначаемое узлам. Клиенты подключаются по <strong>SCAN</strong>, listener распределяет по загрузке. При отказе сервисы переносятся, redo отказавшего узла восстанавливается; Application Continuity помогает продолжить работу.</p>
+<p>RAC и Data Guard решают разные задачи, что хорошо видно при их сравнении.</p>
+<h4>RAC и Data Guard</h4>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>RAC</th>
+<th>Data Guard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Копий данных</td>
+<td>одна</td>
+<td>несколько</td>
+</tr>
+<tr>
+<td>Защищает</td>
+<td>от отказа сервера</td>
+<td>от потери хранилища и площадки</td>
+</tr>
+<tr>
+<td>Масштабирует запись</td>
+<td>да</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Переключение</td>
+<td>быстрое</td>
+<td>дольше</td>
+</tr>
+</tbody>
+</table>
+<p>Часто используют вместе.</p></article><article id="q67"><p class="sec">Раздел 10. Высокая доступность и масштабирование</p><h1><span class="num">67</span>Масштабирование баз данных: вертикальное и горизонтальное, реплики для чтения, шардирование, пулы соединений и балансировщики (PgBouncer, HAProxy).</h1><p>При росте объёма данных и числа пользователей выбирают между двумя базовыми направлениями масштабирования.</p>
+<h4>Вертикальное и горизонтальное</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Вертикальное</th>
+<th>Горизонтальное</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Суть</td>
+<td>мощнее сервер</td>
+<td>больше серверов</td>
+</tr>
+<tr>
+<td>Плюсы</td>
+<td>просто, без изменения приложения</td>
+<td>больший предел роста</td>
+</tr>
+<tr>
+<td>Минусы</td>
+<td>предел, дорого, SPOF</td>
+<td>сложность</td>
+</tr>
+</tbody>
+</table>
+<p>Самым простым шагом к горизонтальному масштабированию нагрузки на чтение является добавление реплик.</p>
+<h4>Реплики для чтения</h4>
+<p>Принимают SELECT; запись не масштабируют. Из-за отставания чтение сразу после записи направляют на primary.</p>
+<p>Когда исчерпаны возможности одного узла по записи и объёму хранения, переходят к шардированию.</p>
+<h4>Шардирование</h4>
+<p>Распределение строк по серверам по ключу (диапазон, хеш, справочник). Масштабирует запись и объём. Ключ: равномерность и присутствие в запросах. Сложности: межшардовые JOIN и транзакции, перебалансировка, горячие шарды. Средства: Citus, Oracle Sharding.</p>
+<p>Для эффективного управления множеством клиентских подключений и маршрутизации трафика используют пулеры и балансировщики.</p>
+<h4>Пулы соединений и балансировщики</h4>
+<ul>
+<li><strong>PgBouncer</strong> — мало серверных соединений на много клиентов; режимы session, transaction, statement (в транзакционном ограничены сессионные функции).</li>
+<li><strong>HAProxy</strong> — распределяет подключения, проверяет узлы: запись на лидера, чтение на реплики. Сам тоже резервируется.</li>
+</ul>
+<p><strong>Порядок:</strong> оптимизация запросов $\to$ усиление сервера $\to$ пул и кэш $\to$ реплики $\to$ шардирование.</p></article>
+<div class="pager"><button id="prev" type="button">Предыдущий</button><button id="next" type="button">Следующий</button></div>
+</div></main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const N = 67;
+  const arts = [...document.querySelectorAll('article')];
+  const items = [...document.querySelectorAll('nav.toc li')];
+
+  let done = new Set();
+  let n = 1;
+  try { done = new Set(JSON.parse(localStorage.getItem('mdisubd') || '[]')); } catch (e) {}
+
+  // --- Fast fuzzy title search engine (typos + RU/EN layout + Cyrillic translit + compound terms) ---
+  const EN_KEYS = "`qwertyuiop[]asdfghjkl;'zxcvbnm,./";
+  const RU_KEYS = "ёйцукенгшщзхъфывапролджэячсмитьбю.";
+  const EN_TO_RU = {}, RU_TO_EN = {};
+  for (let i = 0; i < EN_KEYS.length; i++) {
+    EN_TO_RU[EN_KEYS[i]] = RU_KEYS[i];
+    RU_TO_EN[RU_KEYS[i]] = EN_KEYS[i];
+  }
+  const swapLayout = (str, map) => [...str].map(ch => map[ch] || ch).join('');
+
+  const RU_TR = {
+    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z',
+    'и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r',
+    'с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'c','ч':'ch','ш':'sh','щ':'shch',
+    'ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
+  };
+  const translitRu = str => [...str].map(ch => RU_TR[ch] !== undefined ? RU_TR[ch] : ch).join('');
+
+  const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  const tokenize = s => { const t = norm(s); return t ? t.split(' ') : []; };
+
+  // Also capture hyphenated/slashed terms joined together (B-tree -> btree, PL/SQL -> plsql, SP-GiST -> spgist)
+  function extractWords(title) {
+    const base = tokenize(title);
+    const joined = title.toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9]+[-/][a-zа-я0-9-]+/g) || [];
+    const extras = joined.map(w => w.replace(/[-/]/g, ''));
+    return [...new Set([...base, ...extras])];
+  }
+
+  // Optimal String Alignment (Damerau-Levenshtein) with early exit
+  function damerau(a, b, maxD) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > maxD) return maxD + 1;
+    if (a === b) return 0;
+    const prev2 = new Array(lb + 1);
+    const prev1 = new Array(lb + 1);
+    const curr = new Array(lb + 1);
+    for (let j = 0; j <= lb; j++) prev1[j] = j;
+    for (let i = 1; i <= la; i++) {
+      curr[0] = i;
+      let rowMin = i;
+      const ai = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lb; j++) {
+        const cost = ai === b.charCodeAt(j - 1) ? 0 : 1;
+        let v = Math.min(prev1[j] + 1, curr[j - 1] + 1, prev1[j - 1] + cost);
+        if (i > 1 && j > 1 && ai === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) {
+          v = Math.min(v, prev2[j - 2] + 1);
+        }
+        curr[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > maxD) return maxD + 1;
+      for (let j = 0; j <= lb; j++) { prev2[j] = prev1[j]; prev1[j] = curr[j]; }
+    }
+    return prev1[lb];
+  }
+
+  function maxEdits(len) {
+    if (len <= 2) return 0;
+    if (len <= 4) return 1;
+    if (len <= 8) return 2;
+    return 3;
+  }
+
+  // Pre-index all 67 question titles
+  const index = items.map((li, idx) => {
+    const num = +li.dataset.n;
+    const title = li.querySelector('span').textContent.trim();
+    const secEl = li.closest('ol').previousElementSibling;
+    const sec = secEl ? secEl.textContent.trim() : '';
+    const nTitle = norm(title);
+    const words = extractWords(title);
+    const trTitle = translitRu(nTitle);
+    const trWords = words.map(translitRu);
+    return { num, idx, title, sec, nTitle, words, trTitle, trWords, li };
+  });
+
+  function isShortNoisyMatch(qt, w, d) {
+    if (qt.length !== 3 || d !== 1) return false;
+    const sameFirst = qt[0] === w[0];
+    const isSwap = w.length >= 3 && (
+      (qt[0] === w[1] && qt[1] === w[0] && qt[2] === w[2]) ||
+      (qt[0] === w[0] && qt[1] === w[2] && qt[2] === w[1])
+    );
+    return !sameFirst && !isSwap;
+  }
+
+  function scoreTokenAgainstWords(qt, words) {
+    let best = 0;
+    const qlen = qt.length;
+    const maxD = maxEdits(qlen);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w === qt) return 100;
+      if (w.startsWith(qt)) {
+        const s = 88 + Math.min(10, qlen * 2);
+        if (s > best) best = s;
+        continue;
+      }
+      if (qlen >= 2 && w.includes(qt)) {
+        const s = 72 + Math.min(8, qlen);
+        if (s > best) best = s;
+        continue;
+      }
+      if (maxD === 0) continue;
+
+      let d = damerau(qt, w, maxD);
+      if (w.length > qlen) {
+        for (let delta = -1; delta <= 1; delta++) {
+          const plen = qlen + delta;
+          if (plen >= 2 && plen < w.length) {
+            const dp = damerau(qt, w.slice(0, plen), maxD);
+            if (dp < d) d = dp;
+          }
+        }
+      }
+      if (isShortNoisyMatch(qt, w, d)) continue;
+      if (d <= maxD) {
+        const s = 68 - d * 18 - Math.min(6, Math.abs(w.length - qlen));
+        if (s > best) best = s;
+      }
+    }
+    return best;
+  }
+
+  function scoreVariant(qNorm, qTokens, item, useTr) {
+    if (!qTokens.length) return 0;
+    const targetTitle = useTr ? item.trTitle : item.nTitle;
+    const targetWords = useTr ? item.trWords : item.words;
+
+    if (qTokens.length === 1 && /^\d+$/.test(qTokens[0])) {
+      const numStr = String(item.num);
+      if (numStr === qTokens[0]) return 500;
+      if (numStr.startsWith(qTokens[0])) return 320;
+    }
+
+    let total = targetTitle.includes(qNorm) ? 120 : 0;
+
+    for (let i = 0; i < qTokens.length; i++) {
+      const qt = qTokens[i];
+      if (/^\d+$/.test(qt) && String(item.num) === qt) {
+        total += 150;
+        continue;
+      }
+      const s = scoreTokenAgainstWords(qt, targetWords);
+      if (s <= 0) return 0;
+      total += s;
+    }
+    return useTr ? total * 0.92 : total;
+  }
+
+  function searchTitles(rawQuery) {
+    const cleaned = rawQuery.trim();
+    if (!cleaned) return [];
+    const low = cleaned.toLowerCase();
+    const variants = [
+      { q: norm(low), tr: false, weight: 1.0 },
+      { q: norm(swapLayout(low, EN_TO_RU)), tr: false, weight: 0.95 },
+      { q: norm(swapLayout(low, RU_TO_EN)), tr: false, weight: 0.95 },
+      { q: norm(translitRu(low)), tr: true, weight: 0.92 }
+    ].filter((v, i, arr) => v.q && arr.findIndex(x => x.q === v.q && x.tr === v.tr) === i);
+
+    const prepared = variants.map(v => ({ ...v, tokens: v.q.split(' ') }));
+    const results = [];
+
+    for (let i = 0; i < index.length; i++) {
+      const item = index[i];
+      let best = 0;
+      let bestTokens = null;
+      for (let v = 0; v < prepared.length; v++) {
+        const pv = prepared[v];
+        const s = scoreVariant(pv.q, pv.tokens, item, pv.tr) * pv.weight;
+        if (s > best) { best = s; bestTokens = pv.tokens; }
+      }
+      if (best > 0) results.push({ item, score: best, tokens: bestTokens });
+    }
+
+    results.sort((a, b) => b.score - a.score || a.item.num - b.item.num);
+    return results;
+  }
+
+  function escHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function highlightTitle(title, tokens) {
+    if (!tokens || !tokens.length) return escHtml(title);
+    return title.replace(/[A-Za-zА-Яа-яЁё0-9]+(?:[-/][A-Za-zА-Яа-яЁё0-9]+)*/g, word => {
+      const nw = norm(word).replace(/\s+/g, '');
+      const tw = translitRu(nw);
+      for (let i = 0; i < tokens.length; i++) {
+        const qt = tokens[i];
+        if (!qt) continue;
+        const maxD = maxEdits(qt.length);
+        if (nw.includes(qt) || tw.includes(qt)) return '<mark>' + escHtml(word) + '</mark>';
+        if (maxD > 0) {
+          const check = (w) => {
+            let d = damerau(qt, w, maxD);
+            if (w.length > qt.length) {
+              for (let delta = -1; delta <= 1; delta++) {
+                const plen = qt.length + delta;
+                if (plen >= 2 && plen < w.length) {
+                  const dp = damerau(qt, w.slice(0, plen), maxD);
+                  if (dp < d) d = dp;
+                }
+              }
+            }
+            return d <= maxD && !isShortNoisyMatch(qt, w, d);
+          };
+          if (check(nw) || check(tw)) return '<mark>' + escHtml(word) + '</mark>';
+        }
+      }
+      return escHtml(word);
+    });
+  }
+
+  // --- UI state & rendering ---
+  function paint() {
+    items.forEach(l => {
+      const id = +l.dataset.n;
+      l.classList.toggle('done', done.has(id));
+      l.classList.toggle('on', id === n);
+    });
+    $('#count').textContent = 'Выучено ' + done.size + ' из ' + N;
+    $('#bar').value = done.size;
+    $('#mark').textContent = done.has(n) ? 'Убрать отметку' : 'Отметить выученным';
+    $('#prev').disabled = n === 1;
+    $('#next').disabled = n === N;
+  }
+
+  function show() {
+    const v = +location.hash.slice(2);
+    n = v >= 1 && v <= N ? v : 1;
+    arts.forEach(a => a.classList.toggle('on', a.id === 'q' + n));
+    closeToc();
+    paint();
+    scrollTo(0, 0);
+  }
+
+  const go = x => { location.hash = 'q' + x; };
+
+  $('#prev').onclick = () => go(n - 1);
+  $('#next').onclick = () => go(n + 1);
+  $('#rnd').onclick = () => {
+    const p = arts.map((a, i) => i + 1).filter(i => i !== n && !done.has(i));
+    if (p.length) go(p[Math.random() * p.length | 0]);
+  };
+  $('#mark').onclick = () => {
+    done.has(n) ? done.delete(n) : done.add(n);
+    try { localStorage.setItem('mdisubd', JSON.stringify([...done])); } catch (e) {}
+    paint();
+  };
+
+  // --- Quick search dropdown ---
+  const qfind = $('#qfind');
+  const qclear = $('#qclear');
+  const qres = $('#qres');
+  let curRes = [];
+  let actIdx = 0;
+
+  function renderQuickResults(val) {
+    qclear.hidden = !val.trim();
+    if (!val.trim()) {
+      qres.hidden = true;
+      qres.innerHTML = '';
+      curRes = [];
+      actIdx = 0;
+      return;
+    }
+    curRes = searchTitles(val);
+    actIdx = 0;
+    if (!curRes.length) {
+      qres.innerHTML = '<div class="qres-empty">По названию вопроса ничего не найдено. Попробуйте другое слово.</div>';
+      qres.hidden = false;
+      return;
+    }
+    const top = curRes.slice(0, 12);
+    qres.innerHTML = top.map((r, i) =>
+      `<a class="qres-item${i === 0 ? ' act' : ''}${done.has(r.item.num) ? ' done' : ''}" href="#q${r.item.num}" data-num="${r.item.num}" data-idx="${i}">` +
+      `<span class="qres-num">${r.item.num}</span>` +
+      `<span class="qres-body"><span class="qres-sec">${escHtml(r.item.sec)}</span>` +
+      `<span class="qres-title">${highlightTitle(r.item.title, r.tokens)}</span></span></a>`
+    ).join('') + `<div class="qres-foot"><span>Найдено: ${curRes.length}${curRes.length > 12 ? ' (показаны лучшие 12)' : ''}</span><span>↑↓ выбор · Enter перейти · Esc закрыть</span></div>`;
+    qres.hidden = false;
+  }
+
+  function setAct(newIdx) {
+    const els = qres.querySelectorAll('.qres-item');
+    if (!els.length) return;
+    actIdx = (newIdx + els.length) % els.length;
+    els.forEach((el, i) => el.classList.toggle('act', i === actIdx));
+    els[actIdx].scrollIntoView({ block: 'nearest' });
+  }
+
+  qfind.addEventListener('input', e => renderQuickResults(e.target.value));
+  qfind.addEventListener('focus', () => { if (qfind.value.trim()) renderQuickResults(qfind.value); });
+  qfind.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') {
+      if (!qres.hidden && curRes.length) { e.preventDefault(); setAct(actIdx + 1); }
+    } else if (e.key === 'ArrowUp') {
+      if (!qres.hidden && curRes.length) { e.preventDefault(); setAct(actIdx - 1); }
+    } else if (e.key === 'Enter') {
+      if (!qres.hidden && curRes.length) {
+        e.preventDefault();
+        const chosen = curRes[actIdx] || curRes[0];
+        if (chosen) {
+          qres.hidden = true;
+          qfind.blur();
+          go(chosen.item.num);
+        }
+      }
+    } else if (e.key === 'Escape') {
+      qres.hidden = true;
+      qfind.blur();
+    }
+  });
+
+  qres.addEventListener('mousedown', e => {
+    const a = e.target.closest('.qres-item');
+    if (a) {
+      e.preventDefault();
+      qres.hidden = true;
+      qfind.blur();
+      go(+a.dataset.num);
+    }
+  });
+
+  qclear.addEventListener('click', () => {
+    qfind.value = '';
+    renderQuickResults('');
+    qfind.focus();
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.qsearch')) qres.hidden = true;
+  });
+
+  // --- TOC Modal (Ctrl+A) ---
+  const tocBackdrop = $('#toc-backdrop');
+  const tocFind = $('#find');
+
+  function openToc() {
+    qres.hidden = true;
+    document.body.classList.add('toc-open');
+    tocBackdrop.setAttribute('aria-hidden', 'false');
+    const activeItem = document.querySelector('nav.toc li.on');
+    if (activeItem) setTimeout(() => activeItem.scrollIntoView({ block: 'center' }), 20);
+  }
+
+  function closeToc() {
+    document.body.classList.remove('toc-open');
+    tocBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function toggleToc() {
+    document.body.classList.contains('toc-open') ? closeToc() : openToc();
+  }
+
+  $('#menu').onclick = openToc;
+  $('#close').onclick = closeToc;
+  tocBackdrop.addEventListener('click', e => {
+    if (e.target === tocBackdrop) closeToc();
+  });
+  items.forEach(l => l.addEventListener('click', closeToc));
+
+  // Filter inside TOC with the same typo-tolerant title search
+  tocFind.addEventListener('input', e => {
+    const val = e.target.value.trim();
+    if (!val) {
+      items.forEach(l => { l.hidden = false; });
+      document.querySelectorAll('nav.toc ol').forEach(o => {
+        o.hidden = o.previousElementSibling.hidden = false;
+      });
+      $('#none').hidden = true;
+      return;
+    }
+    const hits = new Set(searchTitles(val).map(r => r.item.num));
+    let any = false;
+    items.forEach(l => {
+      const hit = hits.has(+l.dataset.n);
+      l.hidden = !hit;
+      any = any || hit;
+    });
+    document.querySelectorAll('nav.toc ol').forEach(o => {
+      const empty = ![...o.children].some(l => !l.hidden);
+      o.hidden = o.previousElementSibling.hidden = empty;
+    });
+    $('#none').hidden = any;
+  });
+
+  tocFind.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = items.find(l => !l.hidden);
+      if (first) {
+        e.preventDefault();
+        go(+first.dataset.n);
+      }
+    }
+  });
+
+  // Global keyboard shortcuts: Ctrl+A toggles TOC (EN & RU layouts), Esc closes TOC
+  window.addEventListener('keydown', e => {
+    const isCtrlA = (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) &&
+      (e.code === 'KeyA' || e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'ф');
+    if (isCtrlA) {
+      const ae = document.activeElement;
+      const inNonEmptyInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.value.length > 0;
+      if (!inNonEmptyInput) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleToc();
+      }
+      return;
+    }
+    if (e.key === 'Escape' && document.body.classList.contains('toc-open')) {
+      e.preventDefault();
+      closeToc();
+    }
+  }, true);
+
+  onhashchange = show;
+  show();
+})();
+</script></body></html>
